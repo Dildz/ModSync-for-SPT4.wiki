@@ -11,7 +11,7 @@ client and server differ by at least one minor version, the server will enter [R
 
 ### Get Sync Paths
 
-Next, the client will request info on all of the [paths the server is requesting to sync](Configuration.md#syncpaths). This determines which files the client will hash
+Next, the client will request info on all of the [paths the server is requesting to sync](Configuration#syncpaths). This determines which files the client will hash
 and compare later on.
 
 ### Migrator
@@ -29,16 +29,16 @@ At this stage, the JSON file is loaded, if it exists.
 
 ### Load Client Configuration
 
-Then, the [`BepInEx/config/corter.modsync.cfg`](Configuration.md#bepinex-configuration-manager) and [local exclusions are loaded from `ModSync_Data/Exclusions.json`](Configuration.md#exclusionsjson).
+Then, the [`BepInEx/config/corter.modsync.cfg`](Configuration#bepinex-configuration-manager) and [local exclusions are loaded from `ModSync_Data/Exclusions.json`](Configuration#exclusionsjson).
 
 ### Get Server Exclusions
 
-[Exclusions set on the server](Configuration.md#exclusions) are requested and cached by the client.
+[Exclusions set on the server](Configuration#exclusions) are requested and cached by the client.
 
 ## File Discovery
 
-Next, starting with the [provided sync paths](Configuration.md#syncpaths), the client will recursively search for files. Both [server exclusions](Configuration.md#exclusions)
-and [local exclusions](Configuration.md#exclusionsjson) are taken into account while search and matching files or folders will be ignored (files are not hashed and children are ignored).
+Next, starting with the [provided sync paths](Configuration#syncpaths), the client will recursively search for files. Both [server exclusions](Configuration#exclusions)
+and [local exclusions](Configuration#exclusionsjson) are taken into account while search and matching files or folders will be ignored (files are not hashed and children are ignored).
 
 > Several popular mods ship with empty folders and will crash if they are not present. Because of this ModSync has special handling for empty folders and will sync them as if they were files.
 
@@ -57,7 +57,7 @@ For each discovered file ModSync computes the file's hash. The exact way this oc
 
 ### Get Server Hashes
 
-Now the client requests file hashes for [enabled sync paths](Configuration.md#options-1) to compare.
+Now the client requests file hashes for [enabled sync paths](Configuration#options-1) to compare.
 
 ## Comparison Process
 
@@ -135,17 +135,17 @@ the client's. If the two don't match, then the file is marked as updated and que
 ### Removed Files
 
 Similar to [updated files](#updated-files-1), when dealing with enforced paths the comparison for removed files is simplified.
-Removed files are simply any files that exist on client, but not on the server. In addition, the [client configuration to disable file deletion](Configuration.md#options-1)
+Removed files are simply any files that exist on client, but not on the server. In addition, the [client configuration to disable file deletion](Configuration#options-1)
 is ignored entirely for files in an enforced path.
 
 > [!WARNING]
 > This can be a bit of a footgun. Admins must be careful to add all files the client will need or generate to their install or add them as
-> [server-side exclusions](Configuration.md#exclusions)
+> [server-side exclusions](Configuration#exclusions)
 
 ## FIKA Dedicated Plugin
 
 When running with the FIKA dedicated plugin, ModSync essentially sets all sync paths to use the silent behavior. Update prompts are skipped and as soon as files are downloaded,
 SPT will be stopped and updates applied.
 
-In addition, [a client-side exclusion file](Configuration.md#exclusionsjson) will be automatically created and populated with mod files disallowed by the
+In addition, [a client-side exclusion file](Configuration#exclusionsjson) will be automatically created and populated with mod files disallowed by the
 FIKA dedicated plugin.

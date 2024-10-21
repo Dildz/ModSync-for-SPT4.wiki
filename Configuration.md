@@ -47,7 +47,7 @@ and a breakdown of what each option does.
 
 ### Options
 
-If all you want is to add a new path and keep the [default sync behavior](./SyncBehavior.md), you can simply specify the path as a string.
+If all you want is to add a new path and keep the [default sync behavior](./SyncBehavior), you can simply specify the path as a string.
 
 ```jsonc
 // Adding

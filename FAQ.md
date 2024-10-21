@@ -15,10 +15,10 @@
 # I am a user
 
 ### Q: I don't want to install the *XYZ* mod, but the server keeps trying to download it. How do I stop that?
-A: No problem! Just add the file/folder path of the mod you don't want downloaded to your [local exclusions file](Configuration.md#exclusionsjson)
+A: No problem! Just add the file/folder path of the mod you don't want downloaded to your [local exclusions file](Configuration#exclusionsjson)
 
 ### Q: I want to download all of the server mods in addition to client mods so that I can keep playing whenever our server is offline.
-A: Check the [BepInEx configuration](Configuration.md#bepinex-configuration-manager). If `user/mods` is listed there, just enable it and restart your game to download the server files.
+A: Check the [BepInEx configuration](Configuration#bepinex-configuration-manager). If `user/mods` is listed there, just enable it and restart your game to download the server files.
 
 ### Q: I installed ModSync and I'm getting stuck on the "Acquiring Bundles" screen. Why does it take so long?
 A: ModSync doesn't touch the bundle loading process. In fact, I've taken specific steps to avoid messing with how bundles are downloaded.
@@ -32,16 +32,16 @@ member of the community will do our best to help you.
 # I am an admin
 
 ### Q: How do I make sure a specific file/folder does not sync to clients?
-A: [Check out the documentation for configuring exclusions](Configuration.md#exclusions)
+A: [Check out the documentation for configuring exclusions](Configuration#exclusions)
 
 ### Q: How do I make sure a specific file/folder ***does*** sync to clients?
-A: [Check out the documentation for configuring Sync Paths](Configuration.md#syncpaths), specifically the [`enforced option`](Configuration.md#options)
+A: [Check out the documentation for configuring Sync Paths](Configuration#syncpaths), specifically the [`enforced option`](Configuration#options)
 
 ### Q: One of my clients changed a file and ModSync didn't detect the update. What gives?
-A: Go ahead and review the [documentation for how ModSync works](How-Sync-Works.md#updated-files). If you want the behavior you're describing, take a peek at [`enforced option`](Configuration.md#options).
+A: Go ahead and review the [documentation for how ModSync works](How-Sync-Works#updated-files). If you want the behavior you're describing, take a peek at [`enforced option`](Configuration#options).
 
 ### Q: I'm using the FIKA Dedicated plugin to host raids on my server. Can I use ModSync with it?
-A: Absolutely, in fact [ModSync has modified behavior when running with the Dedicated Plugin](How-Sync-Works.md#fika-dedicated-plugin)
+A: Absolutely, in fact [ModSync has modified behavior when running with the Dedicated Plugin](How-Sync-Works#fika-dedicated-plugin)
 
 ### Q: I'm getting an error when using ModSync, what do I do?
 A: Go ahead and post a message in the [ModSync thread on the FIKA discord server](https://discord.com/channels/1202292159366037545/1249759503516434473) **with your `user/logs/server-YEAR-MONTH-DAY.log`, `BepInEx/LogOutput.log`, and `ModSync_Data/ModSync.log`**,
