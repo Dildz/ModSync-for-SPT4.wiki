@@ -1,0 +1,6 @@
+{
+	"markdown.extension.toc.omittedFromToc": {
+		"FAQ.md": ["# Frequently Asked Questions"],
+		"Configuration.md": ["# Configuration"]
+	}
+}
