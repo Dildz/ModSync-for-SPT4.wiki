@@ -7,7 +7,7 @@ The following sections will break down the configurations you have available to 
 - [Server](#server)
 	- [`syncPaths`](#syncpaths)
 		- [Options](#options)
-	- [Exclusions](#exclusions)
+	- [`exclusions`](#exclusions)
 - [Client](#client)
 	- [BepInEx Configuration Manager](#bepinex-configuration-manager)
 		- [Options](#options-1)
@@ -93,7 +93,7 @@ behavior, or they can be omitted to inherit the default value.
 > Sync Paths are processed from most specific to most general, so its possible to override settings for some
 > files in a directory. For instance, to enforce only a subset of `BepInEx/config`
 
-## Exclusions
+## `exclusions`
 
 The antithesis to the [`syncPaths`](#syncpaths) setting is `exclusions`. This section of the config lets you specify files not to sync.
 Exclusions can be specified as a list of paths or patterns not to include. You can find the default configuration for this setting below, it demonstrates the use of both specific paths and globs for excluding files.
