@@ -34,16 +34,33 @@ and a breakdown of what each option does.
 			"enabled": false,
 			"path": "user/mods",
 			"restartRequired": false
-		},
-		{ 
-			"path": "ModSync.Updater.exe",
-			"enforced": true,
-			"restartRequired": false
 		}
 	],
     // ...
 }
 ```
+
+> [!NOTE]
+> <details>
+> <summary>There are two hardcoded syncPaths specified in the server mod. They are defined as follows</summary>
+> 
+> ```json
+> {
+> 	"enabled": true,
+> 	"enforced": true,
+> 	"silent": true,
+> 	"restartRequired": false,
+> 	"path": "ModSync.Updater.exe",
+> },
+> {
+> 	"enabled": true,
+> 	"enforced": true,
+> 	"silent": true,
+> 	"restartRequired": true,
+> 	"path": "BepInEx/plugins/Corter-ModSync.dll",
+> }
+> ```
+> </details>
 
 ### Options
 
@@ -126,15 +143,16 @@ Exclusions can be specified as a list of paths or patterns not to include. You c
 		// ADD MISSING QUEST WEAPON REQUIREMENTS
 		"user/mods/zz_guiltyman-addmissingquestweaponrequirements/log.log",
 		"user/mods/zz_guiltyman-addmissingquestweaponrequirements/user/logs",
+		// Corter ModSync
+		"BepInEx/patchers/Corter-ModSync-Patcher.dll",
+		"**/*.nosync",
+		"**/*.nosync.txt",
 		// General server mods
 		"user/mods/**/.git",
 		"user/mods/**/node_modules",
 		"user/mods/**/*.js",
 		"user/mods/**/*.js.map",
-		// ModSync
-		"BepInEx/patchers/Corter-ModSync-Patcher.dll",
-		"**/*.nosync",
-		"**/*.nosync.txt"
+		"**/*:Zone.Identifier"
 	]
 }
 ```
