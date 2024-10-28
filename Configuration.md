@@ -92,13 +92,11 @@ behavior, or they can be omitted to inherit the default value.
     - This [changes sync behavior]() so that clients must strictly match the files present on the server
     - Files that are modified or deleted by the client will be redownloaded and files added by clients will be removed
     - Enforced syncPaths will override any client side exclusions users have set
-        > [!TIP]
         > Enforced paths can cause issues when files are generated client-side or excluded server-side. Ensure that all files a client
         > needs for mods in enforced paths are either present on the server or added to the [exclusions](#exclusions) list!
 - `restartRequired` (boolean, optional) Default: `true` - Will clients have to restart their game after updating these files
     - Some files, like server mods, do not require a restart when syncing to the client
     - If a user is attempting to sync an update with any files marked `"restartRequired": true` will be required to restart
-        > [!TIP]
         > Files synced with `"restartRequired": true` are downloaded directly into the client's SPT folder, so make sure they won't be
         > in use when the update is applied, otherwise it ***will*** fail.
 - `silent` (boolean, optional) Default: `false` - Will clients receive a prompt when this path is updated
