@@ -72,7 +72,7 @@ Perhaps the simplest comparison done by ModSync is added files. To determine add
 
 > [Alternative behavior when `"enforced": true`](#enforced-sync-paths)
 
-To determine updated files, ModSync filters out files that are present on both the client and the server. Once filtered, the server hashes are compared
+To determine updated files, ModSync filters for files that are present on both the client and the server. The server hashes for these files are compared
 to those found in [PreviousSync.json](#load-previous-sync). If the previous sync and the server hashes don't match then the client and server hashes
 are compared. If these hashes don't match then, and only then, the files are considered updated and queued for download.
 
