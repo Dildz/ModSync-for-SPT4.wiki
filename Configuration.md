@@ -32,6 +32,7 @@ and a breakdown of what each option does.
 		"BepInEx/config",
 		{
 			"enabled": false,
+			"name": "(Optional) Server mods",
 			"path": "user/mods",
 			"restartRequired": false
 		}
@@ -51,6 +52,7 @@ and a breakdown of what each option does.
 > 	"silent": true,
 > 	"restartRequired": false,
 > 	"path": "ModSync.Updater.exe",
+> 	"name": "(Builtin) ModSync Updater"
 > },
 > {
 > 	"enabled": true,
@@ -58,6 +60,7 @@ and a breakdown of what each option does.
 > 	"silent": true,
 > 	"restartRequired": true,
 > 	"path": "BepInEx/plugins/Corter-ModSync.dll",
+> 	"name": "(Builtin) ModSync Plugin"
 > }
 > ```
 > </details>
@@ -84,6 +87,8 @@ behavior, or they can be omitted to inherit the default value.
     - These paths can be to folders, recursively including all children, or individual files.
     - [Exclusions](#exclusions) can be overridden by more specific syncPaths (ie. An exclusion of `BepInEx/plugins/Amands*` can be overridden by adding `BepInEx/plugins/AmandsGraphics` explicitly as a syncPath)
     - Globs are **not** permitted
+- `name` (string, optional) Default: value of path - Name shown to clients in F12 sync menu
+    - Allows admins to specify a more user-friendly name for syncPaths such as the name of the mod or things like "client-side mods", "server mods (self-hosting only)".
 - `enabled` (boolean, optional) Default: `true` - Will clients sync this path by default
     - Clients are able to toggle all non-enforced syncPaths individual on their end, this option sets the default state for a given entry
     - `"enabled": true` makes a syncPath opt-out, while a value of `false` makes it opt-in.
