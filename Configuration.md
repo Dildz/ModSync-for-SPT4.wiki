@@ -146,6 +146,8 @@ Exclusions can be specified as a list of paths or patterns not to include. You c
 		// ADD MISSING QUEST WEAPON REQUIREMENTS
 		"user/mods/zz_guiltyman-addmissingquestweaponrequirements/log.log",
 		"user/mods/zz_guiltyman-addmissingquestweaponrequirements/user/logs",
+		// Acid's Progressive Bot System
+		"user/mods/acidphantasm-progressivebotsystem/logs",
 		// Corter ModSync
 		"BepInEx/patchers/Corter-ModSync-Patcher.dll",
 		"**/*.nosync",
