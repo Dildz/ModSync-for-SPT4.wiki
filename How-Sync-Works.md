@@ -80,7 +80,7 @@ are compared. If these hashes don't match then, and only then, the files are con
 
 > [Alternative behavior when `"enforced": true`](#enforced-sync-paths)
 
-A file will be considered removed when it is present in the [PreviousSync.json](#load-previous-sync) but not currently on the server. This is done as a safety net against deleting files that get created on the client, but are not present on the server.
+A file will be considered removed when it was previously synced (therefore is present in the [PreviousSync.json](#load-previous-sync)) but no longer present on the server. This is done as a safety net against deleting files that get created on the client, but are not present on the server.
 
 ### Created Directories
 
