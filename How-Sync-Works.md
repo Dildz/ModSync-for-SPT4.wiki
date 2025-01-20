@@ -1,5 +1,5 @@
 # How ModSync Works
-> **As of v0.9.0**
+> **As of v0.10.2**
 
 # Typical Workflow
 ## Start Up
