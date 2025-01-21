@@ -20,7 +20,7 @@ A: No problem! Just add the file/folder path of the mod you don't want downloade
 ### Q: I want to download all of the server mods in addition to client mods so that I can keep playing whenever our server is offline.
 A: Check the [BepInEx configuration](Configuration#bepinex-configuration-manager). If `user/mods` is listed there, just enable it and restart your game to download the server files.
 
-### Q: I installed ModSync and I'm getting stuck on the "Acquiring Bundles" screen. Why does it take so long?
+### Q: I installed ModSync and I'm getting stuck on the "Bundle Loading" screen. Why does it take so long?
 A: ModSync doesn't touch the bundle loading process. In fact, I've taken specific steps to avoid messing with how bundles are downloaded.
 If you are seeing this screen you are dealing with an SPT issue, not a ModSync issue. Strategies for dealing with it can be found in the
 [FIKA discord server](https://discord.com/channels/1202292159366037545/1234332919443488799/1235518309882007552)
