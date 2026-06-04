@@ -1,5 +1,5 @@
 # How ModSync Works
-> **As of v0.10.2**
+> **As of v0.12.3**
 
 # Typical Workflow
 ## Start Up
@@ -29,7 +29,7 @@ At this stage, the JSON file is loaded, if it exists.
 
 ### Load Client Configuration
 
-Then, the [`BepInEx/config/corter.modsync.cfg`](Configuration#bepinex-configuration-manager) and [local exclusions are loaded from `ModSync_Data/Exclusions.json`](Configuration#exclusionsjson).
+Then, the [`BepInEx/config/corter.modsync.cfg`](Configuration#bepinex-configuration-manager) and [local exclusions are loaded from `ModSync_Data/Exclusions.jsonc`](Configuration#exclusionsjsonc).
 
 ### Get Server Exclusions
 
@@ -38,7 +38,7 @@ Then, the [`BepInEx/config/corter.modsync.cfg`](Configuration#bepinex-configurat
 ## File Discovery
 
 Next, starting with the [provided sync paths](Configuration#syncpaths), the client will recursively search for files. Both [server exclusions](Configuration#exclusions)
-and [local exclusions](Configuration#exclusionsjson) are taken into account while search and matching files or folders will be ignored (files are not hashed and children are ignored).
+and [local exclusions](Configuration#exclusionsjsonc) are taken into account while search and matching files or folders will be ignored (files are not hashed and children are ignored).
 
 > Several popular mods ship with empty folders and will crash if they are not present. Because of this ModSync has special handling for empty folders and will sync them as if they were files.
 
@@ -100,11 +100,24 @@ Once all files have been downloaded, ModSync saves its updated `PreviousSync.jso
 
 ## Applying Update
 
-Using all of the information collected so far, and the files downloaded from the server, ModSync launches the ModSync Updater. This is a helper program 
-shipped with ModSync that simply waits until Tarkov has closed, moves updated files into the correct locations, and deletes any removed files from the client.
+How updates are applied depends on the client type:
+
+**Windows desktop players**
+
+ModSync launches the ModSync Updater (`ModSync.Updater.exe`). This helper program waits until Tarkov has closed, moves updated files from `ModSync_Data/PendingUpdates` into the correct locations, and deletes any removed files.
 
 > [!NOTE]
-> The ModSync Updater writes logs out to `ModSync_Data/ModSync.log`, so if you get any errors when the Updater is running, this is the place to check!
+> The ModSync Updater writes logs to `ModSync_Data/ModSync.log`. If you get any errors during the update, check there first.
+
+**Headless clients (Docker/Linux)**
+
+The Updater cannot run on headless because it requires a Windows UI and the EFT executable to relaunch. Instead:
+
+1. The ModSync plugin stages all downloaded files into `ModSync_Data/PendingUpdates` as normal, then **quits immediately** — no in-process apply is attempted.
+2. On the next boot, the **BepInEx preloader patcher** (`Corter-ModSync-Prepatch.dll`) runs before any plugin DLLs are loaded into memory. It moves all pending updates into their final locations and restores any `.modsync-bak` backup files for removed managed DLLs.
+3. Once the patcher finishes, BepInEx loads plugins normally with all updates already in place.
+
+This two-step approach avoids the locked-file errors that would occur if the plugin tried to overwrite DLLs that are already loaded in memory.
 
 # Alternative Workflows
 
@@ -116,7 +129,7 @@ operation of the mod changes with them active.
 Rescue mode is activated when the ModSync client is incompatible with the current server version. In rescue mode, when the client requests the server's list
 of sync paths and file hashes, the server will substitute the actual values with placeholders designed to force an update to the newer version of ModSync.
 
-Typically this means forcing the client to download an updated `BepInEx/plugins/Corter-ModSync.dll` and `ModSync.Updater.exe`.
+Typically this means forcing the client to download an updated `../BepInEx/plugins/Corter-ModSync/Corter-ModSync.dll` and `../ModSync.Updater.exe`.
 
 ## Enforced Sync Paths
 
@@ -142,10 +155,16 @@ is ignored entirely for files in an enforced path.
 > This can be a bit of a footgun. Admins must be careful to add all files the client will need or generate to their install or add them as
 > [server-side exclusions](Configuration#exclusions)
 
-## FIKA Dedicated Plugin
+## Headless Clients
 
-When running with the FIKA dedicated plugin, ModSync essentially sets all sync paths to use the silent behavior. Update prompts are skipped and as soon as files are downloaded,
-SPT will be stopped and updates applied.
+When a headless client connects, ModSync uses modified sync behavior throughout:
 
-In addition, [a client-side exclusion file](Configuration#exclusionsjson) will be automatically created and populated with mod files disallowed by the
-FIKA dedicated plugin.
+### Plugin filtering
+
+The server detects headless clients via a `?headless=1` query parameter that the plugin appends when the `Fika.Headless` plugin is loaded. For the `../BepInEx/plugins` scope, the server only returns hashes for files listed in [`headlessIncludes`](Configuration#headlessincludes) — the full plugin list is never exposed to headless. Patchers and config pass through unfiltered (minus global exclusions).
+
+This means a headless client will only ever download the bot-AI and Fika DLLs you explicitly allow — it will never accidentally pull down UI mods or GPU-side plugins it can't use.
+
+### Update application
+
+Headless clients cannot run `ModSync.Updater.exe` (it requires a Windows UI environment). Instead, ModSync quits after staging downloads and the preloader patcher handles the apply on the next boot. See [Applying Update](#applying-update) for the full details.

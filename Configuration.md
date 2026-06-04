@@ -8,16 +8,23 @@ The following sections will break down the configurations you have available to 
 	- [`syncPaths`](#syncpaths)
 		- [Options](#options)
 	- [`exclusions`](#exclusions)
+	- [`headlessIncludes`](#headlessincludes)
+	- [`managedIncludes`](#managedincludes)
+	- [`headlessManagedIncludes`](#headlessmanagedincludes)
 - [Client](#client)
 	- [BepInEx Configuration Manager](#bepinex-configuration-manager)
 		- [Options](#options-1)
-	- [Exclusions.json](#exclusionsjson)
+	- [Exclusions.jsonc](#exclusionsjsonc)
 
 # Server
 
 The serverside is really the heart of ModSync configuration, here you can pretty extensively customize your server's syncing behavior.
-The main place you'll look to configure the server is in `user/mods/Corter-ModSync/config.jsonc`. The server config has two major sections,
-`syncPaths` and `exclusions`.
+The main place you'll look to configure the server is in `SPT/user/mods/Corter-ModSync/config.jsonc`.
+
+> [!NOTE]
+> **SPT 4 path layout.** The SPT 4 server runs from `<gameRoot>/SPT/`, not the game root directly.
+> This means paths to client-side files (BepInEx, Managed, etc.) must use `../` to step up to the game root.
+> `user/mods/` and `ModSync.Updater.exe` are exceptions — they live under `SPT/` and need no prefix.
 
 ## `syncPaths`
 
@@ -27,15 +34,9 @@ and a breakdown of what each option does.
 ```jsonc
 {
 	"syncPaths": [
-		"BepInEx/plugins",
-		"BepInEx/patchers",
-		"BepInEx/config",
-		{
-			"enabled": false,
-			"name": "(Optional) Server mods",
-			"path": "user/mods",
-			"restartRequired": false
-		}
+		"../BepInEx/plugins",
+		"../BepInEx/patchers",
+		"../BepInEx/config"
 	],
     // ...
 }
@@ -43,15 +44,15 @@ and a breakdown of what each option does.
 
 > [!NOTE]
 > <details>
-> <summary>There are two hardcoded syncPaths specified in the server mod. They are defined as follows</summary>
-> 
+> <summary>There are two hardcoded syncPaths built into the server mod. They are defined as follows</summary>
+>
 > ```json
 > {
 > 	"enabled": true,
 > 	"enforced": true,
 > 	"silent": true,
 > 	"restartRequired": false,
-> 	"path": "ModSync.Updater.exe",
+> 	"path": "../ModSync.Updater.exe",
 > 	"name": "(Builtin) ModSync Updater"
 > },
 > {
@@ -59,7 +60,7 @@ and a breakdown of what each option does.
 > 	"enforced": true,
 > 	"silent": true,
 > 	"restartRequired": true,
-> 	"path": "BepInEx/plugins/Corter-ModSync.dll",
+> 	"path": "../BepInEx/plugins/Corter-ModSync/Corter-ModSync.dll",
 > 	"name": "(Builtin) ModSync Plugin"
 > }
 > ```
@@ -70,11 +71,11 @@ and a breakdown of what each option does.
 If all you want is to add a new path and keep the [default sync behavior](./SyncBehavior), you can simply specify the path as a string.
 
 ```jsonc
-// Adding
+// Adding a new sync path
 {
     "syncPaths": [
         // ...
-        "BepInEx/plugins"
+        "../BepInEx/plugins"
     ]
 }
 ```
@@ -83,14 +84,14 @@ For more control over *how* files are synced, you can specify an object for the 
 behavior, or they can be omitted to inherit the default value.
 
 - `path` (string, required) - What path will be synced by this entry
-    - Path must be relative to the SPT server root and must be within the SPT server installation.
+    - Path must be relative to the SPT server root (`<gameRoot>/SPT/`). BepInEx paths therefore start with `../BepInEx/`.
     - These paths can be to folders, recursively including all children, or individual files.
-    - [Exclusions](#exclusions) can be overridden by more specific syncPaths (ie. An exclusion of `BepInEx/plugins/Amands*` can be overridden by adding `BepInEx/plugins/AmandsGraphics` explicitly as a syncPath)
+    - [Exclusions](#exclusions) can be overridden by more specific syncPaths (ie. An exclusion of `../BepInEx/plugins/Amands*` can be overridden by adding `../BepInEx/plugins/AmandsGraphics` explicitly as a syncPath)
     - Globs are **not** permitted
 - `name` (string, optional) Default: value of path - Name shown to clients in F12 sync menu
     - Allows admins to specify a more user-friendly name for syncPaths such as the name of the mod or things like "client-side mods", "server mods (self-hosting only)".
 - `enabled` (boolean, optional) Default: `true` - Will clients sync this path by default
-    - Clients are able to toggle all non-enforced syncPaths individual on their end, this option sets the default state for a given entry
+    - Clients are able to toggle all non-enforced syncPaths individually on their end, this option sets the default state for a given entry
     - `"enabled": true` makes a syncPath opt-out, while a value of `false` makes it opt-in.
     - *A value of false does not prevent syncing, it just requires users to check a box before syncing will occur*
 - `enforced` (boolean, optional) Default: `false` - Will clients be forced to match the server exactly
@@ -106,59 +107,37 @@ behavior, or they can be omitted to inherit the default value.
         > in use when the update is applied, otherwise it ***will*** fail.
 - `silent` (boolean, optional) Default: `false` - Will clients receive a prompt when this path is updated
     - When this option is `true` and updates are available they will be automatically applied in the background as the game loads
-    - If a user is attempted to sync an update with any files marked `"silent": false` a prompt will be shown with all changes visible
+    - If a user is attempting to sync an update with any files marked `"silent": false` a prompt will be shown with all changes visible
     - This option plays well with `"restartRequired": false` and updates will be applied in the background while the game loads as usual
 
 > [!TIP]
 > Sync Paths are processed from most specific to most general, so its possible to override settings for some
-> files in a directory. For instance, to enforce only a subset of `BepInEx/config`
+> files in a directory. For instance, to enforce only a subset of `../BepInEx/config`
 
 ## `exclusions`
 
 The antithesis to the [`syncPaths`](#syncpaths) setting is `exclusions`. This section of the config lets you specify files not to sync.
-Exclusions can be specified as a list of paths or patterns not to include. You can find the default configuration for this setting below, it demonstrates the use of both specific paths and globs for excluding files.
+Exclusions can be specified as a list of paths or patterns not to include. You can find the default configuration for this setting below.
 
 ```jsonc
 {
     // ...
     "exclusions": [
-		// SPT Installer
-		"BepInEx/plugins/spt",
-		"BepInEx/patchers/spt-prepatch.dll",
-		// Questing Bots
-		"BepInEx/plugins/DanW-SPTQuestingBots/log",
-		// Realism
-		"user/mods/SPT-Realism/ProfileBackups",
-		// Fika
-		"user/mods/fika-server/types",
-		"user/mods/fika-server/cache",
-		"BepInEx/plugins/Fika.Dedicated.dll",
-		// Live Flea Prices
-		"user/mods/zzDrakiaXYZ-LiveFleaPrices/config",
-		// Questing Bots
-		"BepInEx/plugins/DanW-SPTQuestingBots/log",
-		// EFTApi
-		"BepInEx/plugins/kmyuhkyuk-EFTApi/cache",
-		// Expanded Task Text (Accounts for bug with current version)
-		"user/mods/ExpandedTaskText/src/**/cache.json",
-		// Leaves Loot Fuckery
-		"user/mods/leaves-loot_fuckery/output",
-		// ADD MISSING QUEST WEAPON REQUIREMENTS
-		"user/mods/zz_guiltyman-addmissingquestweaponrequirements/log.log",
-		"user/mods/zz_guiltyman-addmissingquestweaponrequirements/user/logs",
-		// Acid's Progressive Bot System
-		"user/mods/acidphantasm-progressivebotsystem/logs",
-		// Corter ModSync
-		"BepInEx/patchers/Corter-ModSync-Patcher.dll",
-		"**/*.nosync",
-		"**/*.nosync.txt",
-		// General server mods
-		"user/mods/**/.git",
-		"user/mods/**/node_modules",
-		"user/mods/**/*.js",
-		"user/mods/**/*.js.map",
-		"**/*:Zone.Identifier"
-	]
+        // SPT Installer files — not mods, they come with the SPT install
+        "../BepInEx/plugins/spt",
+        "../BepInEx/patchers/spt-prepatch.dll",
+
+        // Fika headless DLL — must never reach regular players
+        "../BepInEx/plugins/Fika/Fika.Headless.dll",
+
+        // Universal per-file opt-out — drop a .nosync or .nosync.txt file
+        // next to any mod folder/file to skip it
+        "**/*.nosync",
+        "**/*.nosync.txt",
+
+        // Git repo metadata
+        "**/.git"
+    ]
 }
 ```
 
@@ -168,12 +147,77 @@ Exclusions can be specified as a list of paths or patterns not to include. You c
 
 > [!TIP]
 > Sync Paths can override exclusions if they are more specific. For instance, if you wanted to exclude all files
-> in the `BepInEx/plugins/SAIN` directory except the plugin itself *(don't do this)*. You could add an exclusion of
-> `BepInEx/plugins/SAIN` and a sync path of `BepInEx/plugins/SAIN/SAIN.dll`
+> in the `../BepInEx/plugins/SAIN` directory except the plugin itself *(don't do this)*. You could add an exclusion of
+> `../BepInEx/plugins/SAIN` and a sync path of `../BepInEx/plugins/SAIN/SAIN.dll`
+
+## `headlessIncludes`
+
+When a Fika headless client connects, ModSync serves it only the plugins explicitly listed in `headlessIncludes` (scoped to `../BepInEx/plugins` only). Patchers and config files pass through to headless unfiltered — only plugins are gated.
+
+An **empty list means the headless client receives zero plugins.** You must populate this if you run a headless instance.
+
+```jsonc
+{
+    // ...
+    "headlessIncludes": [
+        // Fika (Core + Headless.dll both live in this folder) and ModSync itself
+        "../BepInEx/plugins/Fika",
+        "../BepInEx/plugins/Corter-ModSync",
+
+        // Bot AI — add whatever your headless needs:
+        // "../BepInEx/plugins/SAIN",
+        // "../BepInEx/plugins/DrakiaXYZ-BigBrain.dll",
+        // "../BepInEx/plugins/DrakiaXYZ-Waypoints"
+    ]
+}
+```
+
+> [!NOTE]
+> Entries in `headlessIncludes` override `exclusions` — if a file appears in both lists it **will** be sent to headless.
+> This is intentional: it lets you keep `Fika.Headless.dll` in `exclusions` (so regular players never receive it)
+> while still delivering it to headless clients via `headlessIncludes`.
+
+> [!WARNING]
+> Do not use globs (e.g. `*.dll`) here. The allowlist exists to be deliberate about what reaches headless — a broad glob
+> defeats the purpose and can accidentally re-include files you meant to exclude.
+
+## `managedIncludes`
+
+Some mods ship Unity assemblies that must be installed into `EscapeFromTarkov_Data/Managed/` on every player client. List the **filenames** (not full paths) of those DLLs here.
+
+```jsonc
+{
+    // ...
+    "managedIncludes": [
+        // Example for a mod that ships a Unity assembly:
+        // "Unity.VectorGraphics.dll"
+    ]
+}
+```
+
+The server reads from `../EscapeFromTarkov_Data/Managed/` but only serves files you list here. This is intentionally restrictive:
+
+- **Docker/Linux server:** that folder is a staging area with only mod DLLs — safe to serve everything in it, but the allowlist keeps things explicit.
+- **Windows host-is-also-a-player:** that folder contains the full EFT install — without the allowlist, vanilla Unity DLLs would be synced to all clients.
+
+**Backup behaviour:**
+- On install: if the file already exists on the client, the original is backed up as `<filename>.modsync-bak` before being replaced.
+- On removal: if a `.modsync-bak` exists, the original is restored automatically. If no backup was made (file was new), the file is deleted.
+
+## `headlessManagedIncludes`
+
+The headless equivalent of [`managedIncludes`](#managedincludes). Headless runs the game simulation without the rendering stack, so Managed assemblies are almost never needed there. Leave this empty unless a mod's install instructions specifically say it is required on headless.
+
+```jsonc
+{
+    // ...
+    "headlessManagedIncludes": []
+}
+```
 
 # Client
 
-Clients are also given a few powerful tools for customizing how sync works for them. Plenty of clients will want to customize their config with tweaks to all sorts of client-side plugins. 
+Clients are also given a few powerful tools for customizing how sync works for them. Plenty of clients will want to customize their config with tweaks to all sorts of client-side plugins.
 
 > <small>Be sure to familiarize yourself with [how syncing works]() if you run into any edge cases, but by and large the following tools are all you should need to make sure you can keep all your tricked out configs as a client.</small>
 
@@ -188,26 +232,23 @@ If you are playing SPT with any mods, you are likely already familiar with the B
     - To understand how removed files are determined, review [how syncing works]()
 - `Synced Paths` (list) - What syncPaths from the server will the client sync
 	- Clients can toggle on and off any non-enforced paths
-	- This might be good if server admins want to allow clients to download `user/mods/` for offline play or simply for optional mods
+	- This might be good if server admins want to allow clients to download optional mods only when they want them
 
-## Exclusions.json
+## Exclusions.jsonc
 
-The Exclusions.json can be thought of as the client-side equivalent of the [Exclusions section in the server config](#exclusions). By creating a new JSON file at `ModSync_Data/Exclusions.json`, clients can add prevent syncing all sorts of files to their install.
-There are a couple of important things to remember about client-side exclusions. First, just like on the server-side, entries in this config can be files, folders, or globs. Second, this file is `JSON` as opposed to the server config, which is `JSONC`. This means that 
-JSON comments are **NOT** allowed. Finally, local exclusions are always ignored when processing files in an [enforced sync path](#options).
+The `Exclusions.jsonc` can be thought of as the client-side equivalent of the [Exclusions section in the server config](#exclusions). By creating a new JSONC file at `ModSync_Data/Exclusions.jsonc`, clients can prevent syncing all sorts of files to their install.
 
-> [!TIP]
-> Clients using the [Fika Dedicated plugin](https://github.com/project-fika/Fika-Dedicated) will automatically have this file created for them.
-> The file will be populated by default with the names of plugin files [disallowed by FIKA (as of version 1.0.6)](https://github.com/project-fika/Fika-Dedicated/blob/fa420874753e6d0adf3e31f8404fa855855cd339/Fika.Dedicated/FikaDedicatedPlugin.cs#L179-L188).
+There are a couple of important things to remember about client-side exclusions. Just like on the server-side, entries in this config can be files, folders, or globs. Local exclusions are always ignored when processing files in an [enforced sync path](#options).
 
-```json
+```jsonc
 [
-	"BepInEx/plugins/AmandsGraphics.dll",
-	"BepInEx/plugins/MoreCheckmarks",
-	"BepInEx/plugins/kmyuhkyuk-EFTApi",
-	"BepInEx/plugins/DynamicMaps",
-	"BepInEx/plugins/LootValue",
-	"BepInEx/plugins/CactusPie.RamCleanerInterval.dll",
-	"BepInEx/plugins/TYR_DeClutterer.dll"
+    // Examples — add any paths you don't want synced to your machine:
+    "../BepInEx/plugins/AmandsGraphics.dll",
+    "../BepInEx/plugins/MoreCheckmarks",
+    "../BepInEx/plugins/DynamicMaps"
 ]
 ```
+
+> [!TIP]
+> If you were using the older `Exclusions.json` (from v0.12.0 or earlier), ModSync will automatically migrate it to
+> `Exclusions.jsonc` on first run. You don't need to do anything manually.
