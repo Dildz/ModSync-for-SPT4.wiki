@@ -60,7 +60,7 @@ and a breakdown of what each option does.
 > 	"enforced": true,
 > 	"silent": true,
 > 	"restartRequired": true,
-> 	"path": "../BepInEx/plugins/Corter-ModSync/Corter-ModSync.dll",
+> 	"path": "../BepInEx/plugins/Corter-ModSync",
 > 	"name": "(Builtin) ModSync Plugin"
 > }
 > ```
@@ -146,6 +146,17 @@ Exclusions can be specified as a list of paths or patterns not to include. You c
 > it can be easily added here to prevent clients being bombarded by update prompts.
 
 > [!TIP]
+> **Excluding from players but still delivering to headless:** add the path to `exclusions` AND to [`headlessIncludes`](#headlessincludes). Entries in `headlessIncludes` override `exclusions`, so headless clients still receive the file while regular players never do. This is the correct pattern for mods like RAID_REVIEW that should only run on headless:
+> ```jsonc
+> "exclusions": [
+>     "../BepInEx/plugins/RAID_REVIEW.dll"  // blocked for regular players
+> ],
+> "headlessIncludes": [
+>     "../BepInEx/plugins/RAID_REVIEW.dll"  // override: headless still receives it
+> ]
+> ```
+
+> [!TIP]
 > Sync Paths can override exclusions if they are more specific. For instance, if you wanted to exclude all files
 > in the `../BepInEx/plugins/SAIN` directory except the plugin itself *(don't do this)*. You could add an exclusion of
 > `../BepInEx/plugins/SAIN` and a sync path of `../BepInEx/plugins/SAIN/SAIN.dll`
@@ -189,8 +200,9 @@ Some mods ship Unity assemblies that must be installed into `EscapeFromTarkov_Da
 {
     // ...
     "managedIncludes": [
-        // Example for a mod that ships a Unity assembly:
-        // "Unity.VectorGraphics.dll"
+        // Example — DynamicMaps ships these Unity assemblies. Replace with your own:
+        // "Unity.VectorGraphics.dll",
+        // "Unity.InternalAPIEngineBridge.003.dll"
     ]
 }
 ```
