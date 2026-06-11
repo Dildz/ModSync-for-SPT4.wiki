@@ -107,17 +107,22 @@ How updates are applied depends on the client type:
 ModSync launches the ModSync Updater (`ModSync.Updater.exe`). This helper program waits until Tarkov has closed, moves updated files from `ModSync_Data/PendingUpdates` into the correct locations, and deletes any removed files.
 
 > [!NOTE]
-> The ModSync Updater writes logs to `ModSync_Data/ModSync.log`. If you get any errors during the update, check there first.
+> The ModSync Updater writes logs to `ModSync_Data/ModSync.log`. If you get any errors during the update, check there first. (As of v0.12.4 the preloader patcher writes to the same file, so this log covers updates on every platform.)
 
 **Headless clients (Docker/Linux)**
 
 The Updater cannot run on headless because it requires a Windows UI and the EFT executable to relaunch. Instead:
 
 1. The ModSync plugin stages all downloaded files into `ModSync_Data/PendingUpdates` as normal, then **quits immediately** — no in-process apply is attempted.
-2. On the next boot, the **BepInEx preloader patcher** (`Corter-ModSync-Prepatch.dll`) runs before any plugin DLLs are loaded into memory. It moves all pending updates into their final locations and restores any `.modsync-bak` backup files for removed managed DLLs.
+2. On the next boot, the **BepInEx preloader patcher** (`Corter-ModSync-Prepatch.dll`) runs before any plugin DLLs are loaded into memory. It moves all pending updates into their final locations and restores any `.modsync-bak` backup files for removed managed DLLs. Each file is applied independently — if one file fails, the rest still apply and only the failed file is retried on the next boot.
 3. Once the patcher finishes, BepInEx loads plugins normally with all updates already in place.
 
 This two-step approach avoids the locked-file errors that would occur if the plugin tried to overwrite DLLs that are already loaded in memory.
+
+> [!NOTE]
+> The patcher logs everything it does to `ModSync_Data/ModSync.log` — the same file the Windows Updater writes. Unlike `BepInEx/LogOutput.log`, which is overwritten on every boot, this file persists across restarts, making it the first place to check when diagnosing update problems on headless.
+
+One category of file *is* still locked when the patcher runs: preloader patcher DLLs themselves, since BepInEx loads all of them into memory before running any of them. A locked DLL can't be overwritten or deleted, but it *can* be renamed — so the patcher renames the old copy to `*.modsync-old`, puts the new file in its place, and deletes the leftover on the next boot. If you spot a `.modsync-old` file in your `BepInEx` folders, that's this mechanism mid-cycle — it cleans itself up automatically, no action needed.
 
 # Alternative Workflows
 
