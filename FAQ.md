@@ -47,6 +47,11 @@ On the headless side, ModSync stages updates to `ModSync_Data/PendingUpdates` an
 
 See the [`headlessIncludes` configuration docs](Configuration#headlessincludes) for setup details.
 
+### Q: Do I need `ModSync.Updater.exe` on my headless client? Can I remove it?
+A: Headless clients never run the Updater — they apply updates with the [preloader patcher](How-Sync-Works#headless-clients) instead. By default the Updater still syncs to headless as harmless dead weight. If you want a leaner headless install, add `ModSync.Updater.exe` to that install's `ModSync_Data/Exclusions.jsonc` and ModSync removes it on the next sync. The reverse holds for players and the patcher — add `BepInEx/patchers/Corter-ModSync-Prepatch.dll` to a player's `Exclusions.jsonc`. See [trimming ModSync's own components](Configuration#trimming-modsyncs-own-components-optional).
+
+ModSync won't let you trim the *wrong* one: a player can't exclude the Updater and a headless can't exclude the patcher, since each is enforced on the side that needs it. Note the **server** must always keep **all** ModSync files (including the Updater) so it can serve and update them to clients — that requirement never changes; the trimming is per-client only.
+
 ### Q: I'm getting an error when using ModSync, what do I do?
 A: Go ahead and post a message in the [ModSync thread on the FIKA discord server](https://discord.com/channels/1202292159366037545/1249759503516434473) **with your `user/logs/server-YEAR-MONTH-DAY.log`, `BepInEx/LogOutput.log`, and `ModSync_Data/ModSync.log`**,
 and either myself or another member of the community will do our best to help you.

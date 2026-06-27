@@ -160,6 +160,16 @@ is ignored entirely for files in an enforced path.
 > This can be a bit of a footgun. Admins must be careful to add all files the client will need or generate to their install or add them as
 > [server-side exclusions](Configuration#exclusions)
 
+### ModSync's own components are enforced per-audience
+
+ModSync enforces its own files differently depending on who's connecting, so a client can't accidentally break its own update mechanism:
+
+- The **Updater** (`ModSync.Updater.exe`) is enforced for **desktop players** (who run it) and *not* enforced for **headless** (which never does).
+- The **patcher** (`Corter-ModSync-Prepatch.dll`) is the reverse — enforced for **headless** (which applies updates with it) and *not* enforced for **players**.
+- The **plugin** is always enforced for everyone.
+
+Because enforced paths ignore local exclusions, a player can't exclude the Updater and a headless can't exclude the patcher — but each *can* trim the component it doesn't run via [`Exclusions.jsonc`](Configuration#exclusionsjsonc). The server resolves this per request using the same `?headless=1` flag it uses for plugin filtering. Note the **server** always keeps all three files so it can serve and update them to clients — this trimming is per-client only.
+
 ## Headless Clients
 
 When a headless client connects, ModSync uses modified sync behavior throughout:

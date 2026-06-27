@@ -96,7 +96,7 @@ behavior, or they can be omitted to inherit the default value.
 - `path` (string, required) - What path will be synced by this entry
     - Path must be relative to the SPT server root (`<gameRoot>/SPT/`). BepInEx paths therefore start with `../BepInEx/`.
     - These paths can be to folders, recursively including all children, or individual files.
-    - [Exclusions](#exclusions) can be overridden by more specific syncPaths (ie. An exclusion of `../BepInEx/plugins/Amands*` can be overridden by adding `../BepInEx/plugins/AmandsGraphics` explicitly as a syncPath)
+    - [Exclusions](#exclusions) can be overridden by more specific syncPaths (ie. An exclusion of `../BepInEx/plugins/Hollywood*` can be overridden by adding `../BepInEx/plugins/HollywoodGraphics` explicitly as a syncPath)
     - Globs are **not** permitted
 - `name` (string, optional) Default: value of path - Name shown to clients in F12 sync menu
     - Allows admins to specify a more user-friendly name for syncPaths such as the name of the mod or things like "client-side mods", "server mods (self-hosting only)".
@@ -352,6 +352,17 @@ This is an **uninstall + don't-reinstall** list, not a "freeze locally" list. Ad
 - **Player install:** use this for personal opt-outs — visual mods you don't want, hotkey mods that conflict with yours, etc. Typically just a handful of entries per player.
 - **Headless install:** **usually empty.** The server's `headlessIncludes` allowlist already controls what reaches headless. Use this file only for per-headless overrides on top of the allowlist (rare).
 
+### Trimming ModSync's own components (optional)
+
+ModSync ships three of its own files: the plugin, the desktop **Updater** (`ModSync.Updater.exe`), and the headless **patcher** (`BepInEx/patchers/Corter-ModSync-Prepatch.dll`). By default all three sync to every client — which is harmless, but the Updater is dead weight on headless and the patcher is dead weight on players. If you want leaner installs, you can trim the one each side never runs:
+
+| To remove… | Add this to that install's `Exclusions.jsonc` |
+| --- | --- |
+| The **Updater** from a **headless** client | `ModSync.Updater.exe` |
+| The **patcher** from a **player** client | `BepInEx/patchers/Corter-ModSync-Prepatch.dll` |
+
+ModSync only honours these on the side that doesn't need the file. Each component stays **enforced** on the side that *does*: a player can't exclude the Updater, and a headless can't exclude the patcher — the exclusion is silently ignored so you can't break your own apply mechanism. The plugin itself is always enforced everywhere. Leaving all three in place is completely fine; this is purely for a minimal install.
+
 ### Edits aren't live
 
 `Exclusions.jsonc` is read once at game startup. Mid-game edits do nothing until you restart EFT.
@@ -361,8 +372,8 @@ This is an **uninstall + don't-reinstall** list, not a "freeze locally" list. Ad
 ```jsonc
 [
     // Examples — uncomment / edit as needed:
-    "BepInEx/plugins/AmandsGraphics.dll",
-    "BepInEx/plugins/DynamicMaps/**",
+    "BepInEx/plugins/NoInsurance.dll",
+    "BepInEx/plugins/HollywoodGraphics/**",
     "BepInEx/config/com.author.somemod.cfg"
 ]
 ```
