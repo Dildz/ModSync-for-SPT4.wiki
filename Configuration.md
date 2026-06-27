@@ -212,13 +212,13 @@ Entries can target a **folder** or an **exact file**:
 > mod set changes, not when the player ecosystem moves.
 
 > [!TIP]
-> Leave a trailing comma on the last active entry so that uncommenting or adding a new line below it doesn't accidentally produce malformed JSON:
+> Watch the commas when you uncomment an example entry. The last active entry has **no** trailing comma, so add one to it before uncommenting the line below — otherwise you get two values with no separator and malformed JSON:
 > ```jsonc
 > "headlessIncludes": [
 >     "../BepInEx/plugins/Fika",
->     "../BepInEx/plugins/Corter-ModSync",   // ← trailing comma is fine here
+>     "../BepInEx/plugins/Corter-ModSync"   // ← add a comma here before uncommenting below
 >
->     // "../BepInEx/plugins/SAIN",           // safe to uncomment — comma already present above
+>     // "../BepInEx/plugins/SAIN"
 > ]
 > ```
 
