@@ -142,13 +142,31 @@ behavior, or they can be omitted to inherit the default value.
 > and there is no safe default (this is the usual cause of a headless deleting `Fika.Headless.dll` — see the
 > warning under [`enforced`](#options) above).
 
-### Example: catch-all defaults + enforced/optional overrides
+### Example 1: standard setup (no enforced rules)
 
-A real-world `syncPaths` combining all of the above. The three catch-alls sync everything with defaults;
-each object entry then overrides just its own path — some enforced (mandatory, exact match), some opt-in.
-Note there is **no Fika entry** — Fika deliberately rides the non-enforced catch-all so its headless DLL is
-never deleted (see the [`enforced`](#options) warning). Plugins that ship a matching config file are paired
-so both stay in lockstep.
+The common case. The three catch-alls sync everything in those folders with default behaviour — every
+client gets them, but can opt out of any path individually (nothing is forced). Most servers only need
+this.
+
+```jsonc
+{
+	"syncPaths": [
+		"../BepInEx/plugins",
+		"../BepInEx/patchers",
+		"../BepInEx/config"
+	],
+	// ...
+}
+```
+
+### Example 2: catch-alls + enforced and optional overrides
+
+The same catch-alls, plus per-mod overrides on top — the setup for a server that wants certain mods
+locked to the server (`enforced`) and others available but off by default (`enabled: false`). Each
+object overrides just its own path; everything else still rides the catch-alls. Note there is **no Fika
+entry** — Fika deliberately stays on the non-enforced catch-all so its headless DLL is never deleted
+(see the [`enforced`](#options) warning). A plugin that ships a config file is paired with it (`(1/2)`,
+`(2/2)`) so both stay in lockstep.
 
 ```jsonc
 {
@@ -159,31 +177,30 @@ so both stay in lockstep.
 		"../BepInEx/config",
 
 		// Enforced overrides — every client must match the server exactly.
-		// SAIN needs BigBrain + Waypoints, so enforce the whole set as one bundle
-		// (numbered 1/5..5/5), pairing each plugin with its config.
+		// SAIN needs BigBrain + Waypoints, so enforce them alongside it:
 		{
 			"enforced": true,
-			"name": "(Enforced) SAIN: BigBrain dependency (1/5)",
+			"name": "(Enforced) BigBrain",
 			"path": "../BepInEx/plugins/DrakiaXYZ-BigBrain.dll"
 		},
 		{
 			"enforced": true,
-			"name": "(Enforced) SAIN: Waypoints dependency (2/5)",
+			"name": "(Enforced) Waypoints (1/2)",
 			"path": "../BepInEx/plugins/DrakiaXYZ-Waypoints"
 		},
 		{
 			"enforced": true,
-			"name": "(Enforced) SAIN: Waypoints config (3/5)",
+			"name": "(Enforced) Waypoints Config (2/2)",
 			"path": "../BepInEx/config/xyz.drakia.waypoints.cfg"
 		},
 		{
 			"enforced": true,
-			"name": "(Enforced) SAIN (4/5)",
+			"name": "(Enforced) SAIN (1/2)",
 			"path": "../BepInEx/plugins/SAIN"
 		},
 		{
 			"enforced": true,
-			"name": "(Enforced) SAIN config (5/5)",
+			"name": "(Enforced) SAIN Config (2/2)",
 			"path": "../BepInEx/config/me.sol.sain.cfg"
 		},
 
