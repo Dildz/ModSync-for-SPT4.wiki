@@ -160,6 +160,15 @@ via the catch-all. Clients can toggle any of these off themselves, since nothing
 }
 ```
 
+> [!TIP]
+> **Making individual mods selectable in the F12 menu.** Each syncPath is its own on/off toggle in the
+> client's in-game F12 sync menu, labelled by its [`name`](#options) (or the raw path if unnamed). In
+> Example 1 that's just the three folders — a client can turn a whole folder on or off, but not pick out
+> a single mod. To give one mod its own labelled toggle, break it out into its own syncPath entry (as
+> Example 2 does with SAIN). Leave it at defaults to keep it synced-by-default but individually
+> toggleable, or add `"enabled": false` to make it **opt-in** (off until the client ticks the box).
+> Everything you don't break out still rides the catch-all.
+
 ### Example 2: catch-alls + enforced and optional overrides
 
 The same catch-alls, plus per-mod overrides on top — the setup for a server that wants certain mods
