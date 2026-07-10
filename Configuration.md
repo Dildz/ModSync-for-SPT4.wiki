@@ -159,31 +159,31 @@ so both stay in lockstep.
 		"../BepInEx/config",
 
 		// Enforced overrides — every client must match the server exactly.
-		// Enforce a mod together with its dependencies (SAIN needs BigBrain +
-		// Waypoints), and pair each plugin with its config so both stay in lockstep.
+		// SAIN needs BigBrain + Waypoints, so enforce the whole set as one bundle
+		// (numbered 1/5..5/5), pairing each plugin with its config.
 		{
 			"enforced": true,
-			"name": "(Enforced) BigBrain",
+			"name": "(Enforced) SAIN: BigBrain dependency (1/5)",
 			"path": "../BepInEx/plugins/DrakiaXYZ-BigBrain.dll"
 		},
 		{
 			"enforced": true,
-			"name": "(Enforced) Waypoints (1/2)",
+			"name": "(Enforced) SAIN: Waypoints dependency (2/5)",
 			"path": "../BepInEx/plugins/DrakiaXYZ-Waypoints"
 		},
 		{
 			"enforced": true,
-			"name": "(Enforced) Waypoints Config (2/2)",
+			"name": "(Enforced) SAIN: Waypoints config (3/5)",
 			"path": "../BepInEx/config/xyz.drakia.waypoints.cfg"
 		},
 		{
 			"enforced": true,
-			"name": "(Enforced) SAIN (1/2)",
+			"name": "(Enforced) SAIN (4/5)",
 			"path": "../BepInEx/plugins/SAIN"
 		},
 		{
 			"enforced": true,
-			"name": "(Enforced) SAIN Config (2/2)",
+			"name": "(Enforced) SAIN config (5/5)",
 			"path": "../BepInEx/config/me.sol.sain.cfg"
 		},
 
