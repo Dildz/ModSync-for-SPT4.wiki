@@ -151,30 +151,44 @@ never deleted (see the [`enforced`](#options) warning). Plugins that ship a matc
 so both stay in lockstep.
 
 ```jsonc
-"syncPaths": [
-    // Catch-all defaults (non-enforced) — anything not named below rides these:
-    "../BepInEx/plugins",
-    "../BepInEx/patchers",
-    "../BepInEx/config",
+{
+	"syncPaths": [
+		// Catch-all defaults (non-enforced) — anything not named below rides these:
+		"../BepInEx/plugins",
+		"../BepInEx/patchers",
+		"../BepInEx/config",
 
-    // ── Enforced overrides — every client MUST match the server exactly ──
-    { "enforced": true, "name": "(Enforced) BigBrain",        "path": "../BepInEx/plugins/DrakiaXYZ-BigBrain.dll" },
-    { "enforced": true, "name": "(Enforced) SAIN (1/2)",      "path": "../BepInEx/plugins/SAIN" },
-    { "enforced": true, "name": "(Enforced) SAIN cfg (2/2)",  "path": "../BepInEx/config/me.sol.sain.cfg" },
-    { "enforced": true, "name": "(Enforced) UI Fixes (1/3)",  "path": "../BepInEx/plugins/Tyfon.UIFixes.dll" },
-    { "enforced": true, "name": "(Enforced) UI Fixes (2/3)",  "path": "../BepInEx/plugins/Tyfon.UIFixes.Net.dll" },
-    { "enforced": true, "name": "(Enforced) UI Fixes cfg (3/3)", "path": "../BepInEx/config/Tyfon.UIFixes.cfg" },
+		// Enforced overrides — every client must match the server exactly.
+		// A plugin and its config are paired so both stay in lockstep.
+		{
+			"enforced": true,
+			"name": "(Enforced) BigBrain",
+			"path": "../BepInEx/plugins/DrakiaXYZ-BigBrain.dll"
+		},
+		{
+			"enforced": true,
+			"name": "(Enforced) SAIN (1/2)",
+			"path": "../BepInEx/plugins/SAIN"
+		},
+		{
+			"enforced": true,
+			"name": "(Enforced) SAIN Config (2/2)",
+			"path": "../BepInEx/config/me.sol.sain.cfg"
+		},
 
-    // ── Optional overrides — opt-in (off unless the client ticks the box) ──
-    { "enabled": false, "name": "(Optional) Raid Review (1/2)",     "path": "../BepInEx/plugins/RAID_REVIEW.dll" },
-    { "enabled": false, "name": "(Optional) Raid Review cfg (2/2)", "path": "../BepInEx/config/ekky.raidreview.cfg" }
-]
+		// Optional override — opt-in (off unless the client ticks the box):
+		{
+			"enabled": false,
+			"name": "(Optional) Raid Review",
+			"path": "../BepInEx/plugins/RAID_REVIEW.dll"
+		}
+	],
+	// ...
+}
 ```
 
 > [!NOTE]
-> `enforced` mods reach a headless client even if they aren't in [`headlessIncludes`](#headlessincludes) —
-> enforced paths bypass the headless allowlist so ModSync can guarantee the match. The allowlist is only the
-> gate for **non-enforced** plugins.
+> Enforced mods reach a headless client even if they aren't in [`headlessIncludes`](#headlessincludes). Enforced paths bypass the headless allowlist, which only gates **non-enforced** plugins.
 
 ## `exclusions`
 
