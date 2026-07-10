@@ -144,50 +144,17 @@ behavior, or they can be omitted to inherit the default value.
 
 ### Example 1: standard setup (no enforced rules)
 
-The common case — nothing is forced. The three catch-alls sync everything in those folders by default
-(dependencies come along automatically, so SAIN's BigBrain + Waypoints need no special handling here).
-Named entries just give a mod a friendlier label in the client's F12 menu, and `"enabled": false` makes
-a mod opt-in. Clients can still toggle any non-enforced path on or off themselves.
+The common case, and all most servers need — nothing is forced. The three catch-alls sync everything in
+those folders by default. Individual mods don't need their own entries: SAIN (and its BigBrain + Waypoints
+dependencies), Raid Review, Dynamic Maps and everything else in `../BepInEx/plugins` all sync automatically
+via the catch-all. Clients can toggle any of these off themselves, since nothing here is enforced.
 
 ```jsonc
 {
 	"syncPaths": [
-		// Catch-all defaults — everything in these folders syncs by default:
 		"../BepInEx/plugins",
 		"../BepInEx/patchers",
-		"../BepInEx/config",
-
-		// Synced by default, just given a friendly F12 name:
-		{
-			"name": "SAIN (1/2)",
-			"path": "../BepInEx/plugins/SAIN"
-		},
-		{
-			"name": "SAIN Config (2/2)",
-			"path": "../BepInEx/config/me.sol.sain.cfg"
-		},
-
-		// Opt-in extras — off unless the client ticks the box:
-		{
-			"enabled": false,
-			"name": "(Optional) Raid Review (1/2)",
-			"path": "../BepInEx/plugins/RAID_REVIEW.dll"
-		},
-		{
-			"enabled": false,
-			"name": "(Optional) Raid Review Config (2/2)",
-			"path": "../BepInEx/config/ekky.raidreview.cfg"
-		},
-		{
-			"enabled": false,
-			"name": "(Optional) Dynamic Maps (1/2)",
-			"path": "../BepInEx/plugins/DynamicMaps"
-		},
-		{
-			"enabled": false,
-			"name": "(Optional) Dynamic Maps Config (2/2)",
-			"path": "../BepInEx/config/com.mpstark.DynamicMaps.cfg"
-		}
+		"../BepInEx/config"
 	],
 	// ...
 }
