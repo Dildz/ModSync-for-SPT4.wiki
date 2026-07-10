@@ -110,14 +110,7 @@ behavior, or they can be omitted to inherit the default value.
     - Enforced syncPaths will override any client side exclusions users have set
         > Enforced paths can cause issues when files are generated client-side or excluded server-side. Ensure that all files a client
         > needs for mods in enforced paths are either present on the server or added to the [exclusions](#exclusions) list!
-    > **⚠️ Never enforce the `../BepInEx/plugins/Fika` folder (or any folder that contains a file you exclude from players).**
-    > `enforced` makes a client an exact mirror of the server and deletes anything the client has that the server's list
-    > doesn't. On a **headless** client, enforcing a folder re-applies the server `exclusions` to it — which hides
-    > `Fika.Headless.dll` from the list — so ModSync then deletes the headless's own `Fika.Headless.dll` on every sync,
-    > breaking the headless. Leave Fika on a **non-enforced** entry (e.g. the `../BepInEx/plugins` catch-all): there the
-    > [`headlessIncludes`](#headlessincludes) allowlist delivers `Fika.Headless.dll` to headless while `exclusions` keeps it
-    > from players, and it is never deleted. Enforce **individual mods** that every client must match — not a whole folder
-    > holding a headless-only or player-excluded file.
+    - **Never enforce a folder that holds a file you exclude from players** (e.g. `../BepInEx/plugins/Fika`, which contains `Fika.Headless.dll`) — see the warning below.
 - `restartRequired` (boolean, optional) Default: `true` - Will clients have to restart their game after updating these files
     - Some files, like server mods, do not require a restart when syncing to the client
     - If a user is attempting to sync an update with any files marked `"restartRequired": true` will be required to restart
@@ -127,6 +120,16 @@ behavior, or they can be omitted to inherit the default value.
     - When this option is `true` and updates are available they will be automatically applied in the background as the game loads
     - If a user is attempting to sync an update with any files marked `"silent": false` a prompt will be shown with all changes visible
     - This option plays well with `"restartRequired": false` and updates will be applied in the background while the game loads as usual
+
+> [!WARNING]
+> **Never enforce the `../BepInEx/plugins/Fika` folder** (or any folder that contains a file you exclude from players).
+> `enforced` makes a client an exact mirror of the server and deletes anything the client has that the server's list
+> doesn't. On a **headless** client, enforcing a folder re-applies the server `exclusions` to it — which hides
+> `Fika.Headless.dll` from the list — so ModSync then deletes the headless's own `Fika.Headless.dll` on every sync,
+> breaking the headless. Leave Fika on a **non-enforced** entry (e.g. the `../BepInEx/plugins` catch-all): there the
+> [`headlessIncludes`](#headlessincludes) allowlist delivers `Fika.Headless.dll` to headless while `exclusions` keeps it
+> from players, and it is never deleted. Enforce **individual mods** that every client must match — not a whole folder
+> holding a headless-only or player-excluded file.
 
 > [!TIP]
 > Sync Paths are processed from most specific to most general, so its possible to override settings for some
