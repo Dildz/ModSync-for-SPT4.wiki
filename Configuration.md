@@ -110,8 +110,7 @@ behavior, or they can be omitted to inherit the default value.
     - Enforced syncPaths will override any client side exclusions users have set
         > Enforced paths can cause issues when files are generated client-side or excluded server-side. Ensure that all files a client
         > needs for mods in enforced paths are either present on the server or added to the [exclusions](#exclusions) list!
-    > [!WARNING]
-    > **Never enforce the `../BepInEx/plugins/Fika` folder (or any folder that contains a file you exclude from players).**
+    > **⚠️ Never enforce the `../BepInEx/plugins/Fika` folder (or any folder that contains a file you exclude from players).**
     > `enforced` makes a client an exact mirror of the server and deletes anything the client has that the server's list
     > doesn't. On a **headless** client, enforcing a folder re-applies the server `exclusions` to it — which hides
     > `Fika.Headless.dll` from the list — so ModSync then deletes the headless's own `Fika.Headless.dll` on every sync,
