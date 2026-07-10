@@ -110,6 +110,15 @@ behavior, or they can be omitted to inherit the default value.
     - Enforced syncPaths will override any client side exclusions users have set
         > Enforced paths can cause issues when files are generated client-side or excluded server-side. Ensure that all files a client
         > needs for mods in enforced paths are either present on the server or added to the [exclusions](#exclusions) list!
+    > [!WARNING]
+    > **Never enforce the `../BepInEx/plugins/Fika` folder (or any folder that contains a file you exclude from players).**
+    > `enforced` makes a client an exact mirror of the server and deletes anything the client has that the server's list
+    > doesn't. On a **headless** client, enforcing a folder re-applies the server `exclusions` to it — which hides
+    > `Fika.Headless.dll` from the list — so ModSync then deletes the headless's own `Fika.Headless.dll` on every sync,
+    > breaking the headless. Leave Fika on a **non-enforced** entry (e.g. the `../BepInEx/plugins` catch-all): there the
+    > [`headlessIncludes`](#headlessincludes) allowlist delivers `Fika.Headless.dll` to headless while `exclusions` keeps it
+    > from players, and it is never deleted. Enforce **individual mods** that every client must match — not a whole folder
+    > holding a headless-only or player-excluded file.
 - `restartRequired` (boolean, optional) Default: `true` - Will clients have to restart their game after updating these files
     - Some files, like server mods, do not require a restart when syncing to the client
     - If a user is attempting to sync an update with any files marked `"restartRequired": true` will be required to restart
@@ -122,7 +131,14 @@ behavior, or they can be omitted to inherit the default value.
 
 > [!TIP]
 > Sync Paths are processed from most specific to most general, so its possible to override settings for some
-> files in a directory. For instance, to enforce only a subset of `../BepInEx/config`
+> files in a directory. For instance, to enforce only a subset of `../BepInEx/config`.
+>
+> **Recommended pattern:** keep the broad folders (`../BepInEx/plugins`, `../BepInEx/patchers`, `../BepInEx/config`)
+> as plain **non-enforced** catch-alls that set the default rules, then add specific entries only for the mods you
+> want to lock down. Every file belongs to exactly one syncPath — the most-specific match — so anything you don't
+> name explicitly falls back to the catch-all. Removing the catch-alls means every mod must be listed individually
+> and there is no safe default (this is the usual cause of a headless deleting `Fika.Headless.dll` — see the
+> warning under [`enforced`](#options) above).
 
 ## `exclusions`
 
