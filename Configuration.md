@@ -7,20 +7,68 @@ ModSync has two configuration surfaces:
 
 Both files are created on first run with sensible defaults and a comment header you can hand-edit without consulting docs.
 
+- [How ModSync decides what you get](#how-modsync-decides-what-you-get) — **start here**
 - [Server](#server)
-	- [`syncPaths`](#syncpaths)
-		- [Options](#options)
-	- [`exclusions`](#exclusions)
-	- [`headlessIncludes`](#headlessincludes)
-	- [`managedIncludes`](#managedincludes)
-	- [`headlessManagedIncludes`](#headlessmanagedincludes)
-	- [Setting up a Fika headless install](#setting-up-a-fika-headless-install)
+  - [`syncPaths`](#syncpaths)
+    - [Options](#options)
+    - [Examples](#examples) → [Usage Examples](UsageExamples)
+  - [Mods that replace base-game files](#mods-that-replace-base-game-files)
+    - [When ModSync won&#39;t remove a mod](#when-modsync-wont-remove-a-mod)
+  - [`exclusions`](#exclusions)
+  - [`headlessIncludes`](#headlessincludes)
+  - [`managedIncludes`](#managedincludes)
+  - [`headlessManagedIncludes`](#headlessmanagedincludes)
+  - [Setting up a Fika headless install](#setting-up-a-fika-headless-install)
 - [Client](#client)
-	- [BepInEx Configuration Manager](#bepinex-configuration-manager)
-		- [Options](#options-1)
-	- [Exclusions.jsonc](#exclusionsjsonc)
+  - [BepInEx Configuration Manager](#bepinex-configuration-manager)
+    - [Options](#options-1)
+  - [Exclusions.jsonc](#exclusionsjsonc)
 - [Where does my mod go?](#where-does-my-mod-go)
 - [Reference: Fika](#reference-fika)
+
+# How ModSync decides what you get
+
+**New here? Read this first — it's the whole model in one page.**
+
+ModSync isn't two competing systems. It's **one model with a dial**, and everything else is just how far you turn it.
+
+## The dial: lazy ↔ curated
+
+Every file the server offers is governed by a **syncPath**. You choose how granular to be:
+
+- **Lazy end** — keep the three catch-all syncPaths (`../BepInEx/plugins`, `../BepInEx/patchers`, `../BepInEx/config`). Everything syncs by default; a player removes what they don't want on their own machine. Best for **large modsets** — zero per-mod setup.
+- **Curated end** — *also* name individual mods as objects and mark the extras `"enabled": false`. Those show up in each player's **F12 menu** as opt-in toggles. Best for **slim / choose-your-loadout sets** — players pick what they run.
+- **Anywhere between** — name only the handful you want optional; the catch-alls cover the rest. This is the sweet spot for most servers.
+
+There's no mode switch to flip. Adding a named override on top of the catch-alls just moves the dial — you can mix freely.
+
+## The two player levers (one per end of the dial)
+
+However you set the dial, a **player** has one lever to decline a mod — and *which* lever depends on your style:
+
+| Your style                            | The player's lever                               | How it works                                    |
+| ------------------------------------- | ------------------------------------------------ | ----------------------------------------------- |
+| **Curated** (you named the mod) | the **F12 "Synced Paths" menu**             | tick / untick that mod's toggle                 |
+| **Lazy** (only catch-alls)      | their **`ModSync_Data/Exclusions.jsonc`** | add the file or glob to their personal denylist |
+
+Same idea, different granularity: the F12 menu is *admin-curated* choice (only the paths you exposed), the local `Exclusions.jsonc` is *player-arbitrary* choice (any file, no admin setup needed). The local file always works and layers on top, so a curated setup can still use it for one-off overrides — but you rarely need both.
+
+> [!TIP]
+> If your players use the **F12 menu**, they do **not** also need to list those mods in `Exclusions.jsonc` — the toggle already handles it. Reaching for both levers at once is the single most common source of confusion.
+
+## Headless is different: a recipe, not a menu
+
+A Fika **headless** client has no F12 menu, so it can't use opt-in toggles. Instead you set its contents centrally with [`headlessIncludes`](#headlessincludes) — an allowlist of the plugins headless should receive. Two consequences worth knowing:
+
+- **Optional (`enabled: false`) paths never reach headless.** With no menu to tick, a headless client skips them. If headless *must* have a mod, either keep it on the (enabled) catch-all and list it in `headlessIncludes`, or `enforce` it — don't mark a headless-needed mod optional.
+- **Headless receives every config and patcher** regardless of `headlessIncludes` (which only gates plugins). Harmless — see the note under [`headlessIncludes`](#headlessincludes).
+
+## Where to go next
+
+- [`syncPaths`](#syncpaths) — define what's synced and how (this is the dial).
+- [`exclusions`](#exclusions) — the server-wide "never sync this" list (applies to everyone).
+- [`headlessIncludes`](#headlessincludes) — the headless recipe.
+- [Client `Exclusions.jsonc`](#exclusionsjsonc) — the player's personal denylist.
 
 # Server
 
@@ -74,6 +122,7 @@ and a breakdown of what each option does.
 > 	"name": "(Builtin) ModSync Plugin"
 > }
 > ```
+>
 > </details>
 
 ### Options
@@ -94,32 +143,41 @@ For more control over *how* files are synced, you can specify an object for the 
 behavior, or they can be omitted to inherit the default value.
 
 - `path` (string, required) - What path will be synced by this entry
-    - Path must be relative to the SPT server root (`<gameRoot>/SPT/`). BepInEx paths therefore start with `../BepInEx/`.
-    - These paths can be to folders, recursively including all children, or individual files.
-    - [Exclusions](#exclusions) can be overridden by more specific syncPaths (ie. An exclusion of `../BepInEx/plugins/Hollywood*` can be overridden by adding `../BepInEx/plugins/HollywoodGraphics` explicitly as a syncPath)
-    - Globs are **not** permitted
+  - Path must be relative to the SPT server root (`<gameRoot>/SPT/`). BepInEx paths therefore start with `../BepInEx/`.
+  - These paths can be to folders, recursively including all children, or individual files.
+  - [Exclusions](#exclusions) can be overridden by more specific syncPaths (ie. An exclusion of `../BepInEx/plugins/Hollywood*` can be overridden by adding `../BepInEx/plugins/HollywoodGraphics` explicitly as a syncPath)
+  - Globs are **not** permitted
 - `name` (string, optional) Default: value of path - Name shown to clients in F12 sync menu
-    - Allows admins to specify a more user-friendly name for syncPaths such as the name of the mod or things like "client-side mods", "server mods (self-hosting only)".
+  - Allows admins to specify a more user-friendly name for syncPaths such as the name of the mod or things like "client-side mods", "server mods (self-hosting only)".
 - `enabled` (boolean, optional) Default: `true` - Will clients sync this path by default
-    - Clients are able to toggle all non-enforced syncPaths individually on their end, this option sets the default state for a given entry
-    - `"enabled": true` makes a syncPath opt-out, while a value of `false` makes it opt-in.
-    - *A value of false does not prevent syncing, it just requires users to check a box before syncing will occur*
+  - Clients are able to toggle all non-enforced syncPaths individually on their end, this option sets the default state for a given entry
+  - `"enabled": true` makes a syncPath opt-out, while a value of `false` makes it opt-in.
+  - *A value of false does not prevent syncing, it just requires users to check a box before syncing will occur*
 - `enforced` (boolean, optional) Default: `false` - Will clients be forced to match the server exactly
-    - This [changes sync behavior](./How-Sync-Works) so that clients must strictly match the files present on the server
-    - Files that are modified or deleted by the client will be redownloaded and files added by clients will be removed
-    - Enforced syncPaths will override any client side exclusions users have set
-        > Enforced paths can cause issues when files are generated client-side or excluded server-side. Ensure that all files a client
-        > needs for mods in enforced paths are either present on the server or added to the [exclusions](#exclusions) list!
-    - **Never enforce a folder that holds a file you exclude from players** (e.g. `../BepInEx/plugins/Fika`, which contains `Fika.Headless.dll`) — see the warning below.
+  - This [changes sync behavior](./How-Sync-Works) so that clients must strictly match the files present on the server
+  - Files that are modified or deleted by the client will be redownloaded and files added by clients will be removed
+  - Enforced syncPaths will override any client side exclusions users have set
+    > Enforced paths can cause issues when files are generated client-side or excluded server-side. Ensure that all files a client
+    > needs for mods in enforced paths are either present on the server or added to the [exclusions](#exclusions) list!
+    >
+  - **Never enforce a folder that holds a file you exclude from players** (e.g. `../BepInEx/plugins/Fika`, which contains `Fika.Headless.dll`) — see the warning below.
 - `restartRequired` (boolean, optional) Default: `true` - Will clients have to restart their game after updating these files
-    - Some files, like server mods, do not require a restart when syncing to the client
-    - If a user is attempting to sync an update with any files marked `"restartRequired": true` will be required to restart
-        > Files synced with `"restartRequired": true` are downloaded directly into the client's SPT folder, so make sure they won't be
-        > in use when the update is applied, otherwise it ***will*** fail.
+  - Some files, like server mods, do not require a restart when syncing to the client
+  - If a user is attempting to sync an update with any files marked `"restartRequired": true` will be required to restart
+    > Files synced with `"restartRequired": true` are downloaded directly into the client's SPT folder, so make sure they won't be
+    > in use when the update is applied, otherwise it ***will*** fail.
+    >
 - `silent` (boolean, optional) Default: `false` - Will clients receive a prompt when this path is updated
-    - When this option is `true` and updates are available they will be automatically applied in the background as the game loads
-    - If a user is attempting to sync an update with any files marked `"silent": false` a prompt will be shown with all changes visible
-    - This option plays well with `"restartRequired": false` and updates will be applied in the background while the game loads as usual
+  - When this option is `true` and updates are available they will be automatically applied in the background as the game loads
+  - If a user is attempting to sync an update with any files marked `"silent": false` a prompt will be shown with all changes visible
+  - This option plays well with `"restartRequired": false` and updates will be applied in the background while the game loads as usual
+- `headless` (boolean, optional) Default: `true` - Will this path be offered to Fika headless clients
+  - `"headless": false` withholds the path from headless entirely — it is never advertised, never hashed, never sent
+  - Use it for anything a headless has no use for: graphics mods, map overlays, UI tweaks. A headless renders nothing, so these are pure disk and bandwidth cost, and some (like replacement graphics runtimes) can actively break it
+  - This is independent of [`headlessIncludes`](#headlessincludes), which only allowlists plugins. `headless: false` wins over everything
+  - A path marked `headless: false` still **claims** its files, so a catch-all can't quietly re-serve them to headless by the back door
+- `baseFiles` (array of strings, optional) Default: `[]` - Base-game files this mod replaces
+  - See [Mods that replace base-game files](#mods-that-replace-base-game-files) below — read it before using this
 
 > [!WARNING]
 > **Never enforce the `../BepInEx/plugins/Fika` folder** (or any folder that contains a file you exclude from players).
@@ -142,91 +200,83 @@ behavior, or they can be omitted to inherit the default value.
 > and there is no safe default (this is the usual cause of a headless deleting `Fika.Headless.dll` — see the
 > warning under [`enforced`](#options) above).
 
-### Example 1: standard setup (no enforced rules)
+### Examples
 
-The common case, and all most servers need — nothing is forced. The three catch-alls sync everything in
-those folders by default. Individual mods don't need their own entries: SAIN (and its BigBrain + Waypoints
-dependencies), Raid Review, Dynamic Maps and everything else in `../BepInEx/plugins` all sync automatically
-via the catch-all. Clients can toggle any of these off themselves, since nothing here is enforced.
+Worked configurations — from the minimal setup to a real server's — **[Usage Examples](UsageExamples)**.
 
-```jsonc
-{
-	"syncPaths": [
-		"../BepInEx/plugins",
-		"../BepInEx/patchers",
-		"../BepInEx/config"
-	],
-	// ...
-}
-```
+## Mods that replace base-game files
 
-> [!TIP]
-> **Making individual mods selectable in the F12 menu.** Each syncPath is its own on/off toggle in the
-> client's in-game F12 sync menu, labelled by its [`name`](#options) (or the raw path if unnamed). In
-> Example 1 that's just the three folders — a client can turn a whole folder on or off, but not pick out
-> a single mod. To give one mod its own labelled toggle, break it out into its own syncPath entry (as
-> Example 2 does with SAIN). Leave it at defaults to keep it synced-by-default but individually
-> toggleable, or add `"enabled": false` to make it **opt-in** (off until the client ticks the box).
-> Everything you don't break out still rides the catch-all.
+Most mods only add files. A few **replace files that ship with the game** — DLSS swaps the NVIDIA runtime DLL, DynamicMaps swaps two Unity assemblies. These need `baseFiles`, because the mod's own folder is only half of it: without the replaced base file the mod does nothing, and a player who opts out is left with a modified game.
 
-### Example 2: catch-alls + enforced and optional overrides
-
-The same catch-alls, plus per-mod overrides on top — the setup for a server that wants certain mods
-locked to the server (`enforced`) and others available but off by default (`enabled: false`). Each
-object overrides just its own path; everything else still rides the catch-alls. Note there is **no Fika
-entry** — Fika deliberately stays on the non-enforced catch-all so its headless DLL is never deleted
-(see the [`enforced`](#options) warning). A plugin that ships a config file is paired with it (`(1/2)`,
-`(2/2)`) so both stay in lockstep.
+List the base-game files the mod overwrites and ModSync handles both halves as one unit:
 
 ```jsonc
 {
-	"syncPaths": [
-		// Catch-all defaults (non-enforced) — anything not named below rides these:
-		"../BepInEx/plugins",
-		"../BepInEx/patchers",
-		"../BepInEx/config",
-
-		// Enforced overrides — every client must match the server exactly.
-		// SAIN needs BigBrain + Waypoints, so enforce them alongside it:
-		{
-			"enforced": true,
-			"name": "(Enforced) BigBrain",
-			"path": "../BepInEx/plugins/DrakiaXYZ-BigBrain.dll"
-		},
-		{
-			"enforced": true,
-			"name": "(Enforced) Waypoints (1/2)",
-			"path": "../BepInEx/plugins/DrakiaXYZ-Waypoints"
-		},
-		{
-			"enforced": true,
-			"name": "(Enforced) Waypoints Config (2/2)",
-			"path": "../BepInEx/config/xyz.drakia.waypoints.cfg"
-		},
-		{
-			"enforced": true,
-			"name": "(Enforced) SAIN (1/2)",
-			"path": "../BepInEx/plugins/SAIN"
-		},
-		{
-			"enforced": true,
-			"name": "(Enforced) SAIN Config (2/2)",
-			"path": "../BepInEx/config/me.sol.sain.cfg"
-		},
-
-		// Optional override — opt-in (off unless the client ticks the box):
-		{
-			"enabled": false,
-			"name": "(Optional) Raid Review",
-			"path": "../BepInEx/plugins/RAID_REVIEW.dll"
-		}
-	],
-	// ...
+    "path": "../BepInEx/patchers/TarkovDLSS45",
+    "name": "(Optional) Tarkov DLSS 4.5",
+    "enabled": false,
+    "headless": false,
+    "baseFiles": [
+        "../EscapeFromTarkov_Data/Plugins/x86_64/nvngx_dlss.dll"
+    ]
 }
 ```
+
+DynamicMaps replaces two Unity assemblies instead of one DLL — same shape, more entries:
+
+```jsonc
+{
+    "path": "../BepInEx/plugins/DynamicMaps",
+    "name": "(Optional) Dynamic Maps",
+    "enabled": false,
+    "headless": false,
+    "baseFiles": [
+        "../EscapeFromTarkov_Data/Managed/Unity.VectorGraphics.dll",
+        "../EscapeFromTarkov_Data/Managed/Unity.InternalAPIEngineBridge.003.dll"
+    ]
+}
+```
+
+> [!WARNING]
+> **DynamicMaps is the riskier of the two.** The DLSS runtime DLL can be re-downloaded from NVIDIA if a player loses it. DynamicMaps' Unity assemblies **cannot** — they ship inside the game and aren't available separately, so a player who ends up with the modified copies and no backup has no way to get the originals except verifying or reinstalling their game files. This is exactly why ModSync refuses to remove a hand-installed copy (see below) rather than guessing.
+
+**What ModSync does with them:**
+
+1. **On install** — before overwriting a base file, it copies the player's original alongside it as `<file>.modsync-bak`.
+2. **On removal** — it restores that `.modsync-bak` over the replacement and deletes the backup, putting the game back exactly as it was.
+
+Because the original is preserved, opting out of a `baseFiles` mod is safe and reversible.
+
+> [!IMPORTANT]
+> **Put `headless: false` on every `baseFiles` mod unless you are certain otherwise.** These mods replace *game* files; a headless client runs no graphics and has no use for them, and handing a headless a replacement rendering runtime is a good way to break it.
+
+### When ModSync won't remove a mod
+
+If a player installed one of these mods **by hand before ModSync ever saw it**, there is no `.modsync-bak` — ModSync never took the original, so it has nothing to restore. Deleting the mod would leave the player running the mod's modified base files with the mod itself gone, which typically means an infinite load or a broken client.
+
+Rather than risk that, ModSync **locks the entry**: it appears in the F12 menu as read-only with the note *"wasn't installed by ModSync and can't be removed safely."*
+
+To get out of that state, the player should:
+
+1. Verify or reinstall their game files so the originals are back in place (Steam/BSG launcher file verification, or a clean SPT install).
+2. Relaunch — ModSync now sees a clean baseline and the entry becomes a normal toggle it can install and remove.
 
 > [!NOTE]
-> Enforced mods reach a headless client even if they aren't in [`headlessIncludes`](#headlessincludes). Enforced paths bypass the headless allowlist, which only gates **non-enforced** plugins.
+> This lock only applies to mods with `baseFiles`. Ordinary mods, which only add files, are always freely removable.
+
+### Known issue: Tarkov DLSS 4.5 and `Graphics.ini`
+
+Not a ModSync bug, but you will get support questions about it. The mod extends the game's DLSS presets, and a preset of **"Default"** gets written to `user/sptSettings/Graphics.ini` in a form the game cannot read back — the client then hangs on the loading screen with no error.
+
+- **Prevention:** tell players to pick an explicit DLSS preset (anything except *Default*) **before** the mod installs.
+- **Recovery:** open `user/sptSettings/Graphics.ini` and change the `DLSSPreset` line to a real preset:
+  ```jsonc
+  "DLSSPreset": "Default",   // ← the problem
+  "DLSSPreset": "K",         // ← any explicit preset
+  ```
+
+  This keeps every other graphics setting intact. Only if that doesn't clear it, rename the whole file and let the game rebuild it — that works but discards resolution, quality and keybind-adjacent settings, so note them first.
+- **Also applies on removal** — the preset stays on a mod-added value after the mod is gone, so the same edit may be needed.
 
 ## `exclusions`
 
@@ -237,9 +287,13 @@ Exclusions can be specified as a list of paths or patterns not to include. You c
 {
     // ...
     "exclusions": [
-        // SPT Installer files — not mods, they come with the SPT install
+        // SPT / BepInEx baseline — not mods. Ship with SPT (or are generated
+        // per-machine by BepInEx); every client has its own, and an SPT update
+        // replaces them. Never push the host's copies over a client's.
         "../BepInEx/plugins/spt",
         "../BepInEx/patchers/spt-prepatch.dll",
+        "../BepInEx/config/BepInEx.cfg",
+        "../BepInEx/config/com.bepis.bepinex.configurationmanager.cfg",
 
         // Fika headless DLL — must never reach regular players
         "../BepInEx/plugins/Fika/Fika.Headless.dll",
@@ -264,6 +318,7 @@ Exclusions can be specified as a list of paths or patterns not to include. You c
 
 > [!TIP]
 > **Excluding from players but still delivering to headless:** add the path to `exclusions` AND to [`headlessIncludes`](#headlessincludes). Entries in `headlessIncludes` override `exclusions`, so headless clients still receive the file while regular players never do. This is the correct pattern for mods like RAID_REVIEW that should only run on headless:
+>
 > ```jsonc
 > "exclusions": [
 >     "../BepInEx/plugins/RAID_REVIEW.dll"  // blocked for regular players
@@ -301,6 +356,7 @@ When a Fika headless client connects, ModSync serves it only the plugins explici
 ```
 
 Entries can target a **folder** or an **exact file**:
+
 - `../BepInEx/plugins/SAIN` — matches the folder and everything inside it. Directory boundary is respected: `SAIN` does NOT match `SAINFoo`.
 - `../BepInEx/plugins/DrakiaXYZ-BigBrain.dll` — matches just that one DLL. Sibling files in the same folder are not pulled in.
 
@@ -308,6 +364,11 @@ Entries can target a **folder** or an **exact file**:
 > Entries in `headlessIncludes` override `exclusions` — if a file appears in both lists it **will** be sent to headless.
 > This is intentional: it lets you keep `Fika.Headless.dll` in `exclusions` (so regular players never receive it)
 > while still delivering it to headless clients via `headlessIncludes`.
+
+> [!NOTE]
+> **`enforced` paths bypass this allowlist.** An enforced mod reaches a headless client whether or not it is listed
+> here — the allowlist only gates **non-enforced** plugins. So enforcing a mod is a second, implicit way to put it on
+> your headless; if you don't want it there, use [`headless: false`](#options) instead, which overrides everything.
 
 > [!WARNING]
 > Do not use globs (e.g. `*.dll`) here. The allowlist exists to be deliberate about what reaches headless — a broad glob
@@ -317,6 +378,7 @@ Entries can target a **folder** or an **exact file**:
 
 > [!TIP]
 > Watch the commas when you uncomment an example entry. The last active entry has **no** trailing comma, so add one to it before uncommenting the line below — otherwise you get two values with no separator and malformed JSON:
+>
 > ```jsonc
 > "headlessIncludes": [
 >     "../BepInEx/plugins/Fika",
@@ -325,6 +387,19 @@ Entries can target a **folder** or an **exact file**:
 >     // "../BepInEx/plugins/SAIN"
 > ]
 > ```
+
+> [!NOTE]
+> **Known behaviour — headless receives every mod's config, not just the ones it runs.** `headlessIncludes` only gates
+> the `../BepInEx/plugins` folder; `../BepInEx/config` passes through unfiltered, so a headless pulls the config file
+> for mods it doesn't even load.
+>
+> **Why it works this way:** config files are flat files named by the plugin's **GUID** (e.g. `me.sol.sain.cfg`), not by
+> its folder name (`SAIN`), so there's no reliable way to match a config back to a plugin the way a folder can be matched.
+> It's also the safe default — an unused config is a few harmless KB, and it means a headless *does* pick up any config
+> change you make on the server for the mods it actually runs.
+>
+> **If you really don't want a specific config on headless**, exclude it per-file: drop a `.nosync` next to it, or add its
+> path to [`exclusions`](#exclusions). Worth it for one noisy/large file — not for trimming configs wholesale.
 
 ## `managedIncludes`
 
@@ -347,6 +422,7 @@ The server reads from `../EscapeFromTarkov_Data/Managed/` but only serves files 
 - **Windows host-is-also-a-player:** that folder contains the full EFT install (169+ Unity DLLs). Without the allowlist, vanilla Unity DLLs would be synced to all clients.
 
 **Backup behaviour:**
+
 - On install: if the file already exists on the client, the original is backed up as `<filename>.modsync-bak` before being replaced.
 - On removal (entry deleted from config, server restarted): if a `.modsync-bak` exists, the original is restored automatically. If no backup was made (the file was new — not present in vanilla), it is deleted.
 
@@ -409,7 +485,6 @@ The headless equivalent of [`managedIncludes`](#managedincludes). Headless runs 
        "../BepInEx/plugins/WTT-PackNStrap"
    ]
    ```
-
 2. **On the headless install** — nothing to configure. It detects `Fika.Headless.dll` at startup, sends `?headless=1` to the server, and gets only the allowlisted plugins back. `Exclusions.jsonc` stays at its empty default.
 
 When in doubt about whether a particular mod is safe on headless, check the [Fika wiki](https://github.com/project-fika/Wiki) or ask in the Fika Discord.
@@ -418,7 +493,7 @@ When in doubt about whether a particular mod is safe on headless, check the [Fik
 
 Clients are also given a few powerful tools for customizing how sync works for them. Plenty of clients will want to customize their config with tweaks to all sorts of client-side plugins.
 
-> <small>Be sure to familiarize yourself with [how syncing works](./How-Sync-Works) if you run into any edge cases, but by and large the following tools are all you should need to make sure you can keep all your tricked out configs as a client.</small>
+> <small>Be sure to familiarize yourself with  if you run into any edge cases, but by and large the following tools are all you should need to make sure you can keep all your tricked out configs as a client.</small>
 
 ## BepInEx Configuration Manager
 
@@ -427,11 +502,11 @@ If you are playing SPT with any mods, you are likely already familiar with the B
 ### Options
 
 - `Delete Removed Files` (boolean) Default: `true` - Will files that get deleted on the server be automatically removed
-    - Enforced sync paths will have their files removed regardless of what the client sets this to
-    - To understand how removed files are determined, review [how syncing works](./How-Sync-Works)
+  - Enforced sync paths will have their files removed regardless of what the client sets this to
+  - To understand how removed files are determined, review [how syncing works](./How-Sync-Works)
 - `Synced Paths` (list) - What syncPaths from the server will the client sync
-	- Clients can toggle on and off any non-enforced paths
-	- This might be good if server admins want to allow clients to download optional mods only when they want them
+  - Clients can toggle on and off any non-enforced paths
+  - This might be good if server admins want to allow clients to download optional mods only when they want them
 
 ## Exclusions.jsonc
 
@@ -443,10 +518,10 @@ Lives at `<game>/ModSync_Data/Exclusions.jsonc` on each install. Created on firs
 
 For each path or glob you list:
 
-| How the file got onto this install | What happens on next sync |
-| --- | --- |
-| ModSync installed it on a previous sync | **Deleted** locally |
-| You never had it | Stays absent — not downloaded |
+| How the file got onto this install                    | What happens on next sync                                  |
+| ----------------------------------------------------- | ---------------------------------------------------------- |
+| ModSync installed it on a previous sync               | **Deleted** locally                                  |
+| You never had it                                      | Stays absent — not downloaded                             |
 | You copied it in by hand (ModSync never installed it) | **Stays** — ModSync only touches files it installed |
 
 This is an **uninstall + don't-reinstall** list, not a "freeze locally" list. Add something you currently have, and ModSync will remove it on the next sync (assuming ModSync had installed it in the first place).
@@ -460,10 +535,10 @@ This is an **uninstall + don't-reinstall** list, not a "freeze locally" list. Ad
 
 ModSync ships three of its own files: the plugin, the desktop **Updater** (`ModSync.Updater.exe`), and the headless **patcher** (`BepInEx/patchers/Corter-ModSync-Prepatch.dll`). By default all three sync to every client — which is harmless, but the Updater is dead weight on headless and the patcher is dead weight on players. If you want leaner installs, you can trim the one each side never runs:
 
-| To remove… | Add this to that install's `Exclusions.jsonc` |
-| --- | --- |
-| The **Updater** from a **headless** client | `ModSync.Updater.exe` |
-| The **patcher** from a **player** client | `BepInEx/patchers/Corter-ModSync-Prepatch.dll` |
+| To remove…                                           | Add this to that install's`Exclusions.jsonc`   |
+| ----------------------------------------------------- | ------------------------------------------------ |
+| The **Updater** from a **headless** client | `ModSync.Updater.exe`                          |
+| The **patcher** from a **player** client   | `BepInEx/patchers/Corter-ModSync-Prepatch.dll` |
 
 ModSync only honours these on the side that doesn't need the file. Each component stays **enforced** on the side that *does*: a player can't exclude the Updater, and a headless can't exclude the patcher — the exclusion is silently ignored so you can't break your own apply mechanism. The plugin itself is always enforced everywhere. Leaving all three in place is completely fine; this is purely for a minimal install.
 
@@ -483,6 +558,7 @@ ModSync only honours these on the side that doesn't need the file. Each componen
 ```
 
 Entries can be:
+
 - **An exact file path** — `BepInEx/plugins/SomeMod.dll`
 - **A folder path** — `BepInEx/plugins/DynamicMaps` matches the folder and everything inside it
 - **A glob** — `BepInEx/plugins/DynamicMaps/**`, `BepInEx/config/*.cfg`
@@ -503,22 +579,16 @@ Paths are written game-root-relative with forward slashes.
 
 1. **Server-only mod** (lives in `user/mods/`, no BepInEx component)?
    → Don't list anywhere. ModSync never syncs `user/mods/`.
-
 2. **BepInEx mod every player needs?**
    → It syncs automatically via `syncPaths`. No config needed.
-
 3. **BepInEx mod the headless needs to run raids properly** (bot AI, pathfinding, networking, server-driven gameplay)?
    → Add to `headlessIncludes` on the server.
-
 4. **BepInEx mod that's purely client-facing** (HUD, UI overlays, visual effects, item info, hotkeys)?
    → Don't list anywhere — players get it by default, headless skips it because it's not in `headlessIncludes`.
-
 5. **Mod that ships Unity assemblies into `EscapeFromTarkov_Data/Managed/`?**
    → Add the DLL filenames to `managedIncludes`. Place the DLL files in `../EscapeFromTarkov_Data/Managed/` on the server (a staging folder on Docker, or the existing EFT folder on Windows — the allowlist keeps vanilla files out either way).
-
 6. **A particular player doesn't want a particular mod?**
    → That player adds it to their own `Exclusions.jsonc`.
-
 7. **`Fika.Headless.dll`** → already in `exclusions` by default. Don't add anywhere else.
 
 # Reference: Fika
