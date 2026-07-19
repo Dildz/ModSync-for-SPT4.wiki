@@ -1,5 +1,5 @@
 # How ModSync Works
-> **As of v0.12.3**
+> **As of v0.12.6**
 
 # Typical Workflow
 ## Start Up
@@ -88,7 +88,7 @@ Another simple comparison, created directories are found by comparing folders pr
 
 ## Downloading Updates
 
-During this stage, ModSync will download any added/updated files in parallel batches of 8 files. These files are downloaded into the `ModSync_Data/PendingUpdates` directory with the notable exception of sync paths configured with `"restartRequired": false` and created empty directories. These
+During this stage, ModSync will download any added/updated files 2 at a time. (Upstream used 8; this fork lowered it because slow uplinks combined with Mono's TLS stack proved fragile under heavy concurrency — handshakes timed out and retry storms didn't recover. A shared `HttpClient` keeps the TCP/TLS sessions warm, so 2 is plenty.) These files are downloaded into the `ModSync_Data/PendingUpdates` directory with the notable exception of sync paths configured with `"restartRequired": false` and created empty directories. These
 are placed directly into the client's SPT installation.
 
 > [!NOTE]
