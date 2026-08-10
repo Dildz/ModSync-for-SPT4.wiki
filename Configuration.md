@@ -73,13 +73,24 @@ A Fika **headless** client has no F12 menu, so it can't use opt-in toggles. Inst
 # Server
 
 The serverside is really the heart of ModSync configuration, here you can pretty extensively customize your server's syncing behavior.
-The main place you'll look to configure the server is in `SPT/user/mods/Corter-ModSync/config.jsonc`.
+The main place you'll look to configure the server is the ModSync mod folder inside your server
+directory, which is named differently depending on which SPT line you run:
+
+| SPT line | ModSync version | Server folder | Config file |
+| --- | --- | --- | --- |
+| **4.0.x** | v0.12.x | `SPT/` | `SPT/user/mods/Corter-ModSync/config.jsonc` |
+| **4.1.x** | v0.13.0+ | `SPT_Runtime/` | `SPT_Runtime/user/mods/Corter-ModSync/config.jsonc` |
 
 > [!NOTE]
-> **SPT 4 path layout.** The SPT 4 server runs from `<gameRoot>/SPT/`, not the game root directly.
+> **SPT 4 path layout.** The SPT 4 server runs from a subfolder of the game root, not the game root
+> itself — `<gameRoot>/SPT/` on 4.0.x, renamed to `<gameRoot>/SPT_Runtime/` in 4.1.
 > This means paths to client-side files (BepInEx, Managed, etc.) must use `../` to step up to the game root.
-> `user/mods/` and `ModSync.Updater.exe` are exceptions — they live under `SPT/` and need no prefix.
+> `user/mods/` and `ModSync.Updater.exe` are exceptions — they live under the server folder and need no prefix.
 > SPT 3 used plain `BepInEx/...` because the server ran at the game root.
+>
+> **The rename does not change your config.** Every path in `config.jsonc` is written relative to the
+> server folder, so `../BepInEx/plugins` means the same thing on both lines. A 4.0 config carries over
+> to 4.1 untouched — only the folder you find the file in differs.
 
 ## `syncPaths`
 
@@ -143,7 +154,7 @@ For more control over *how* files are synced, you can specify an object for the 
 behavior, or they can be omitted to inherit the default value.
 
 - `path` (string, required) - What path will be synced by this entry
-  - Path must be relative to the SPT server root (`<gameRoot>/SPT/`). BepInEx paths therefore start with `../BepInEx/`.
+  - Path must be relative to the SPT server root (`<gameRoot>/SPT/` on 4.0.x, `<gameRoot>/SPT_Runtime/` on 4.1.x). BepInEx paths therefore start with `../BepInEx/` on both.
   - These paths can be to folders, recursively including all children, or individual files.
   - [Exclusions](#exclusions) can be overridden by more specific syncPaths (ie. An exclusion of `../BepInEx/plugins/Hollywood*` can be overridden by adding `../BepInEx/plugins/HollywoodGraphics` explicitly as a syncPath)
   - Globs are **not** permitted
@@ -246,6 +257,28 @@ DynamicMaps replaces two Unity assemblies instead of one DLL — same shape, mor
 2. **On removal** — it restores that `.modsync-bak` over the replacement and deletes the backup, putting the game back exactly as it was.
 
 Because the original is preserved, opting out of a `baseFiles` mod is safe and reversible.
+
+> [!NOTE]
+> **Mods that ADD files rather than replace them (v0.13.0+, SPT 4.1 line).**
+> Not every `baseFiles` entry is a replacement. DynamicMaps ships two Unity assemblies the game does
+> **not** include, so there is no original to back up.
+>
+> Up to and including v0.12.6, removal keyed off the backup being present *and* treated a missing
+> `.modsync-bak` as proof the file belonged to the game, so it refused to delete it. Those added files
+> were left behind when the mod was removed, and the mod's F12 entry locked itself so it could not be
+> re-enabled either.
+>
+> From **v0.13.0**, removal keys off the backup alone:
+>
+> - a `.modsync-bak` exists → the mod **replaced** a game file → restore the original
+> - no `.modsync-bak` → the mod **added** the file → remove it like any other synced file
+>
+> Genuine replacements such as DLSS's `nvngx_dlss.dll` are unaffected: they still get a backup and
+> still restore on opt-out. If you ran 0.12.6 with an adding-type mod, the stragglers are inert and
+> get cleaned up the next time that mod is un-ticked.
+>
+> This fix currently ships on the **4.1 line only** (v0.13.0+). The 4.0.x line (v0.12.6) still has the
+> older behaviour.
 
 > [!IMPORTANT]
 > **Put `headless: false` on every `baseFiles` mod unless you are certain otherwise.** These mods replace *game* files; a headless client runs no graphics and has no use for them, and handing a headless a replacement rendering runtime is a good way to break it.
