@@ -15,13 +15,13 @@ Both lines are supported and both get fixes. Pick the one matching your server:
 
 They are not interchangeable: the 4.1 server checks which `SPTarkov.Server.Core` a mod was compiled
 against and refuses to load one built for 4.0. Your `config.jsonc` is the same on both lines and
-carries over untouched — SPT 4.1 renamed the server folder from `SPT/` to `SPT_Runtime/`, but every
+carries over untouched - SPT 4.1 renamed the server folder from `SPT/` to `SPT_Runtime/`, but every
 path in the config is relative to that folder, so nothing inside it changes.
 
 Pages below cover both lines, and call out anywhere the behaviour differs.
 
 Go and checkout information about:
-- [Configuration](Configuration) — every option, what it does, and when to reach for it
-- [Usage Examples](UsageExamples) — worked `config.jsonc` setups, from minimal to a real server
+- [Configuration](Configuration) - every option, what it does, and when to reach for it
+- [Usage Examples](UsageExamples) - worked `config.jsonc` setups, from minimal to a real server
 - [How Sync Works](How-Sync-Works)
 - [Frequently Asked Questions](FAQ)
