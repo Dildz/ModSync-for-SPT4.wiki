@@ -1,5 +1,5 @@
 # How ModSync Works
-> **As of v0.12.6**
+> **As of v0.12.7 (SPT 4.0) / v0.13.1 (SPT 4.1)**
 
 # Typical Workflow
 ## Start Up

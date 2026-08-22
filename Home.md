@@ -10,7 +10,7 @@ Both lines are supported and both get fixes. Pick the one matching your server:
 
 | Your SPT | ModSync | Branch | Server folder |
 | --- | --- | --- | --- |
-| **4.0.x** | [v0.12.6](https://github.com/Dildz/ModSync-for-SPT4/releases/tag/v0.12.6) | `SPT4.0.x` | `SPT/` |
+| **4.0.13** | [v0.12.7](https://github.com/Dildz/ModSync-for-SPT4/releases/tag/v0.12.7) | `SPT4.0.x` | `SPT/` |
 | **4.1.x** | [v0.13.0](https://github.com/Dildz/ModSync-for-SPT4/releases/tag/v0.13.0) | `SPT4.1.x` | `SPT_Runtime/` |
 
 They are not interchangeable: the 4.1 server checks which `SPTarkov.Server.Core` a mod was compiled

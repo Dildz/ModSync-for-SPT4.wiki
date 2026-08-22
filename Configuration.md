@@ -367,8 +367,8 @@ Because the original is preserved, opting out of a `baseFiles` mod is safe and r
 > still restore on opt-out. If you ran 0.12.6 with an adding-type mod, the stragglers are inert and
 > get cleaned up the next time that mod is un-ticked.
 >
-> This fix currently ships on the **4.1 line only** (v0.13.0+). The 4.0.x line (v0.12.6) still has the
-> older behaviour.
+> This fix ships on the **4.1 line only** (v0.13.0+). The 4.0 line (v0.12.7) still has the older
+> behaviour.
 
 > [!IMPORTANT]
 > **Put `headless: false` on every `baseFiles` mod unless you are certain otherwise.** These mods replace *game* files; a headless client runs no graphics and has no use for them, and handing a headless a replacement rendering runtime is a good way to break it.
